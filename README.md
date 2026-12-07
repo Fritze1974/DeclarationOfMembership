@@ -29,6 +29,13 @@ the applicant is saved as a contact without login in an applicant role. Optional
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
+### Menu item
+
+By default the rights of the menu administration of Admidio apply. With the option 'Show menu item for:
+guests without login and authorized roles' the menu item is shown to visitors who are not logged in,
+to administrators, to the roles with access to the settings or the list of applications and to additionally
+selected roles. Logged-in members do not see it then; the link to the form still works for everybody.
+
 ### Spam protection
 
 The form is protected by an invisible honeypot field, a minimum time for filling in the form and a limit of
