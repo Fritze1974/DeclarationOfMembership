@@ -21,6 +21,7 @@ Admidio je nach Design etwas anders aus.
 6. [Antragsliste: aufnehmen und ablehnen](06-antragsliste.md)
 7. [Schutz vor Spam und Bots](07-spamschutz.md)
 8. [Datensicherung und häufige Fragen](08-datensicherung-und-faq.md)
+9. [Eigene Texte in mehreren Sprachen](09-mehrsprachige-texte.md)
 
 ## Wer macht was?
 

@@ -21,6 +21,7 @@ Colors and fonts look a little different in your Admidio depending on the design
 6. [Application list: accept and refuse](06-application-list.md)
 7. [Protection against spam and bots](07-spam-protection.md)
 8. [Backup and frequently asked questions](08-backup-and-faq.md)
+9. [Custom texts in several languages](09-multilingual-texts.md)
 
 ## Who does what?
 

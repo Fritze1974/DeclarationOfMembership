@@ -41,6 +41,14 @@ guests without login and authorized roles' the menu item is shown to visitors wh
 to administrators, to the roles with access to the settings or the list of applications and to additionally
 selected roles. Logged-in members do not see it then; the link to the form still works for everybody.
 
+### Custom texts in several languages
+
+All custom texts (introductory and closing texts, info texts, the automatic reply mail and the texts of the
+application procedure) are maintained in the main language of the organization. Under Options you can choose
+additional languages; every text then gets one tab per language. Visitors see the text in their browser language,
+otherwise the English text if English is selected, otherwise the text in the main language. E-mails to the
+applicant are sent in the language in which the form was filled in.
+
 ### Spam protection
 
 The form is protected by an invisible honeypot field, a minimum time for filling in the form and a limit of

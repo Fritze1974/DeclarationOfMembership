@@ -1,6 +1,6 @@
 # 8. Backup and frequently asked questions
 
-[← Contents](README.md) · [Back: Protection against spam and bots](07-spam-protection.md) · 🇩🇪 [Deutsch](../de/08-datensicherung-und-faq.md)
+[← Contents](README.md) · [Back: Protection against spam and bots](07-spam-protection.md) · [Next: Custom texts in several languages →](09-multilingual-texts.md) · 🇩🇪 [Deutsch](../de/08-datensicherung-und-faq.md)
 
 ## Backup
 
@@ -35,7 +35,7 @@ Delete the unconfirmed application in the application list. Then the person can 
 **Can I put the form on my website?**
 Link the address from [chapter 1](01-installation.md). The link works even if the menu entry is hidden.
 
-[← Contents](README.md) · [Back: Protection against spam and bots](07-spam-protection.md) · 🇩🇪 [Deutsch](../de/08-datensicherung-und-faq.md)
+[← Contents](README.md) · [Back: Protection against spam and bots](07-spam-protection.md) · [Next: Custom texts in several languages →](09-multilingual-texts.md) · 🇩🇪 [Deutsch](../de/08-datensicherung-und-faq.md)
 
 ---
 

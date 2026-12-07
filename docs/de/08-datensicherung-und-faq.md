@@ -1,6 +1,6 @@
 # 8. Datensicherung und häufige Fragen
 
-[← Inhalt](README.md) · [Zurück: Schutz vor Spam und Bots](07-spamschutz.md) · 🇬🇧 [English](../en/08-backup-and-faq.md)
+[← Inhalt](README.md) · [Zurück: Schutz vor Spam und Bots](07-spamschutz.md) · [Weiter: Eigene Texte in mehreren Sprachen →](09-mehrsprachige-texte.md) · 🇬🇧 [English](../en/08-backup-and-faq.md)
 
 ## Datensicherung
 
@@ -37,7 +37,7 @@ Löschen Sie den unbestätigten Antrag in der Antragsliste. Danach kann die Pers
 Verlinken Sie die Adresse aus [Kapitel 1](01-installation.md). Der Link funktioniert auch, wenn der Menüeintrag
 ausgeblendet ist.
 
-[← Inhalt](README.md) · [Zurück: Schutz vor Spam und Bots](07-spamschutz.md) · 🇬🇧 [English](../en/08-backup-and-faq.md)
+[← Inhalt](README.md) · [Zurück: Schutz vor Spam und Bots](07-spamschutz.md) · [Weiter: Eigene Texte in mehreren Sprachen →](09-mehrsprachige-texte.md) · 🇬🇧 [English](../en/08-backup-and-faq.md)
 
 ---
 
