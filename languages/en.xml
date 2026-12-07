@@ -29,6 +29,14 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_VERSION">Version</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT">Final text</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">The following parameters are possible for all introductory and final texts:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES">Additional languages for custom texts</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES_DESC">Custom texts (introductory and closing texts, field hints, e-mails and pages of the application procedure) can be maintained in these languages in addition to the main language #VAR1#. Visitors see the text in their language. If a translation is missing, English (if maintained) and then the main language is used. The main language is the language of the organization in the Admidio preferences.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIN_LANGUAGE">Main language</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TEXT_FILLED">Text available</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TEXT_EMPTY">No text</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_ONE">If this field stays empty, visitors with the language #VAR1# see the text in #VAR2#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_TWO">If this field stays empty, visitors with the language #VAR1# see the text in #VAR2# or, if that is missing too, in #VAR3#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TRANSLATED_INTO">Translated into:</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT">Introduction text</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Mandatory fields and info texts</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Here the displayed profile fields can be marked as mandatory fields. These fields must be filled in the declaration of membership. In addition, it is possible to define information texts. An info text replaces the description of the profile field below the field; without an info text, the description is shown.</string>    

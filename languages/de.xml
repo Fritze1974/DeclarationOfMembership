@@ -29,6 +29,14 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_VERSION">Version</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT">Schlusstext</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">Folgende Parameter sind bei allen Einleitungs- und Schlusstexten möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES">Weitere Sprachen für eigene Texte</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES_DESC">Eigene Texte (Einleitungs- und Schlusstexte, Hinweise zu Feldern, E-Mails und Seiten des Antragsverfahrens) kannst du zusätzlich zur Hauptsprache #VAR1# in diesen Sprachen pflegen. Besucher sehen den Text in ihrer Sprache. Fehlt eine Übersetzung, wird Englisch (falls gepflegt) und danach die Hauptsprache verwendet. Die Hauptsprache ist die Sprache der Organisation in den Admidio-Einstellungen.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIN_LANGUAGE">Hauptsprache</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TEXT_FILLED">Text vorhanden</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TEXT_EMPTY">Kein Text</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_ONE">Bleibt das Feld leer, sehen Besucher mit der Sprache #VAR1# den Text in #VAR2#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_TWO">Bleibt das Feld leer, sehen Besucher mit der Sprache #VAR1# den Text in #VAR2# oder, falls dieser auch fehlt, in #VAR3#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_TRANSLATED_INTO">Übersetzt in:</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT">Einleitungstext</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Pflichtfelder und Infotexte</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Hier können die angezeigten Profilfelder als Pflichtfelder markiert werden. Diese Felder müssen in der Beitrittserklärung befüllt sein. Zusätzlich besteht die Möglichkeit Informationstexte zu definieren. Ein Infotext ersetzt unter dem Feld die Beschreibung des Profilfelds; ohne Infotext erscheint die Beschreibung.</string>    
