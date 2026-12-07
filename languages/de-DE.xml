@@ -136,6 +136,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACTIONS">Aktionen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NAME_DESC">Zeigt im Formular das Feld „Anmeldename“ an. Ist es aktiv, steht der automatische Anmeldename nicht zur Verfügung.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">Es sind noch keine Profilfelder für die Beitrittserklärung ausgewählt. Wählen Sie sie in den Einstellungen unter „Anzeigefelder“ aus.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENTATION_OPEN">Dokumentation öffnen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM">Beitrittserklärung öffnen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING">Beim Entfernen werden alle Einstellungen der Beitrittserklärung und alle noch nicht bestätigten Anträge samt den dort eingegebenen Daten gelöscht. Bereits gespeicherte Registrierungen und Mitglieder bleiben erhalten.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Menüeintrag anzeigen für</string>

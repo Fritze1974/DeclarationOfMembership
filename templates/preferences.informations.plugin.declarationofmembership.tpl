@@ -10,4 +10,7 @@
     <a class="btn btn-outline-secondary" href="{$pdmInfo.formUrl}">
         <i class="bi bi-person-fill-add me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM')}
     </a>
+    <a class="btn btn-outline-secondary" href="{$pdmInfo.docUrl}" target="_blank" rel="noopener">
+        <i class="bi bi-book me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENTATION_OPEN')}
+    </a>
 </div>

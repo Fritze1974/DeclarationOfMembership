@@ -136,6 +136,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACTIONS">Actions</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NAME_DESC">Shows the field "Login name" in the form. If it is enabled, the automatic login name is not available.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">No profile fields have been selected for the declaration of membership yet. Select them in the preferences under "Displayed fields".</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENTATION_OPEN">Open documentation</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM">Open declaration of membership</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING">Removing the plugin deletes all settings of the declaration of membership and all unconfirmed applications including the data entered there. Registrations and members that were already saved are kept.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Show menu entry to</string>

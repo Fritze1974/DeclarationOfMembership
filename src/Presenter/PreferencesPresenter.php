@@ -437,7 +437,10 @@ final class PreferencesPresenter
                 'name' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME') . ' (' . Helper::PLUGIN_ID . ')',
                 'version' => Helper::plugin()->version,
                 'stand' => ConfigTable::STAND,
-                'formUrl' => Helper::url('index.php')
+                'formUrl' => Helper::url('index.php'),
+                // Handbuch im Repository: deutsch für alle deutschen Sprachen, sonst englisch
+                'docUrl' => rtrim(Helper::plugin()->homepage, '/') . '/blob/master/docs/'
+                    . (str_starts_with(strtolower($gL10n->getLanguage()), 'de') ? 'de' : 'en') . '/README.md'
             )
         ));
     }
