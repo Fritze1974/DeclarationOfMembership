@@ -49,14 +49,19 @@ try {
                 SecurityUtils::encodeUrl(Helper::url('autoreplymail.php'), array('mode' => 'save')),
                 $page
             );
-            $form->addInput('msg_subject', $gL10n->get('SYS_SUBJECT'), (string) $pPreferences->config['emailnotification']['msg_subject'], array(
-                'maxLength' => 77,
-                'property' => FormPresenter::FIELD_REQUIRED
-            ));
-            $form->addEditor('msg_body', $gL10n->get('SYS_TEXT'), (string) $pPreferences->config['emailnotification']['msg_body'], array(
-                'toolbar' => 'AdmidioNoMedia',
-                'property' => FormPresenter::FIELD_REQUIRED
-            ));
+            // ein Betreff und ein Text je Sprache; nur die Hauptsprache ist Pflicht
+            foreach (Helper::languageTabs($pPreferences) as $language) {
+                $main = $language['main'];
+                $form->addInput('msg_subject' . $language['suffix'], $main ? $gL10n->get('SYS_SUBJECT') : Helper::languageLabel($gL10n->get('SYS_SUBJECT'), $language['code']), (string) ($pPreferences->config['emailnotification'][Helper::textKey('msg_subject', $language['code'])] ?? ''), array(
+                    'maxLength' => 77,
+                    'property' => $main ? FormPresenter::FIELD_REQUIRED : FormPresenter::FIELD_DEFAULT
+                ));
+                $form->addEditor('msg_body' . $language['suffix'], $main ? $gL10n->get('SYS_TEXT') : Helper::languageLabel($gL10n->get('SYS_TEXT'), $language['code']), (string) ($pPreferences->config['emailnotification'][Helper::textKey('msg_body', $language['code'])] ?? ''), array(
+                    'toolbar' => 'AdmidioNoMedia',
+                    'property' => $main ? FormPresenter::FIELD_REQUIRED : FormPresenter::FIELD_DEFAULT
+                ));
+            }
+            $page->assignSmartyVariable('pdmLanguages', Helper::languageTabs($pPreferences));
             $form->addSubmitButton('adm_button_save', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg'));
 
             $page->assignSmartyVariable('pdmTextDescription', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL_DESC'));
@@ -73,8 +78,10 @@ try {
             $textForm = $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
             $formValues = $textForm->validate($_POST);
 
-            $pPreferences->config['emailnotification']['msg_subject'] = (string) ($formValues['msg_subject'] ?? '');
-            $pPreferences->config['emailnotification']['msg_body'] = (string) ($formValues['msg_body'] ?? '');
+            foreach (Helper::languageTabs($pPreferences) as $language) {
+                $pPreferences->config['emailnotification'][Helper::textKey('msg_subject', $language['code'])] = (string) ($formValues['msg_subject' . $language['suffix']] ?? '');
+                $pPreferences->config['emailnotification'][Helper::textKey('msg_body', $language['code'])] = (string) ($formValues['msg_body' . $language['suffix']] ?? '');
+            }
             $pPreferences->save();
 
             $gNavigation->deleteLastUrl();
