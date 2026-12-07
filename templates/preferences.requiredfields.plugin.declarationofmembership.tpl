@@ -12,17 +12,17 @@
     {foreach $pdmCategories as $category}
         <fieldset class="border rounded-3 p-3 mb-3">
             <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">{$category.name}</legend>
-            {include 'sys-template-parts/form.multiline.tpl' data=$elements[$category.pre]}
+            {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base=$category.pre}
             {if $category.login}
                 {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name_rqd']}
-                {include 'sys-template-parts/form.multiline.tpl' data=$elements['usr_login_name_fieldtext']}
+                {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base='usr_login_name_fieldtext'}
                 <hr class="my-2">
             {/if}
             {foreach $category.fields as $usfId}
                 {include 'sys-template-parts/form.checkbox.tpl' data=$elements["rqd_{$usfId}"]}
-                {include 'sys-template-parts/form.multiline.tpl' data=$elements["fieldtext_{$usfId}"]}
+                {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base="fieldtext_{$usfId}"}
             {/foreach}
-            {include 'sys-template-parts/form.multiline.tpl' data=$elements[$category.post]}
+            {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base=$category.post}
         </fieldset>
     {/foreach}
 

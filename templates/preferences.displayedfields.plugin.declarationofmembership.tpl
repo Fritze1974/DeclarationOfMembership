@@ -2,7 +2,7 @@
         {$attribute@key}="{$attribute}"
     {/foreach}>
     {include 'sys-template-parts/form.input.tpl' data=$elements['adm_csrf_token']}
-    {include 'sys-template-parts/form.multiline.tpl' data=$elements['main_pretext']}
+    {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base='main_pretext'}
 
     {foreach $pdmCategories as $category}
         <fieldset class="border rounded-3 p-3 mb-3">
@@ -18,7 +18,7 @@
         </fieldset>
     {/foreach}
 
-    {include 'sys-template-parts/form.multiline.tpl' data=$elements['main_posttext']}
+    {include 'parts.languagetabs.plugin.declarationofmembership.tpl' base='main_posttext'}
     {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_save_pdm_displayedfields']}
     <div class="form-alert" style="display: none;">&nbsp;</div>
 </form>

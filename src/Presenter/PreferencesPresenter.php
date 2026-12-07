@@ -90,6 +90,8 @@ final class PreferencesPresenter
         }
         unset($card);
 
+        $this->page->addJavascript(Helper::languageTabsJavascript(), true);
+
         return $this->render('preferences.cards.plugin.declarationofmembership.tpl', array(
             'pdmCards' => $cards,
             'pdmFormUrl' => Helper::url('index.php')
@@ -119,7 +121,31 @@ final class PreferencesPresenter
 
         $form->addToSmarty($this->page->getSmartyTemplate());
         $gCurrentSession->addFormObject($form);
+        // Sprachen für die Reiter eigener Texte (siehe parts.languagetabs.plugin.declarationofmembership.tpl)
+        $variables['pdmLanguages'] ??= Helper::languageTabs($this->pPreferences);
         return $this->render($template, $variables);
+    }
+
+    /**
+     * Eigener Text mit einem Eingabefeld je Sprache: das Feld der Hauptsprache mit der ID $id, für jede weitere
+     * gewählte Sprache ein Feld mit der ID $id . '_l10n_' . Sprachcode. Das Template zeigt sie als Reiter.
+     *
+     * @param string $section   Abschnitt der Konfiguration, z. B. main_texts
+     * @param string $configKey Schlüssel des Textes in der Hauptsprache, z. B. main_pretext
+     * @param array<string,mixed> $options Optionen des Felds der Hauptsprache (z. B. helpTextId)
+     */
+    private function addTextInLanguages(FormPresenter $form, string $id, string $label, string $section, string $configKey, int $rows, array $options = array()): void
+    {
+        $values = (array) ($this->pPreferences->config[$section] ?? array());
+        $form->addMultilineTextInput($id, $label, (string) ($values[$configKey] ?? ''), $rows, $options);
+        foreach (Helper::textLanguages($this->pPreferences) as $language) {
+            $form->addMultilineTextInput(
+                $id . Helper::LANGUAGE_SEPARATOR . $language,
+                Helper::languageLabel($label, $language),
+                (string) ($values[Helper::textKey($configKey, $language)] ?? ''),
+                $rows
+            );
+        }
     }
 
     private function render(string $template, array $variables = array()): string
@@ -137,7 +163,7 @@ final class PreferencesPresenter
         $config = $this->pPreferences->config;
         $form = $this->newForm('displayedfields', 'DisplayedFields');
 
-        $form->addMultilineTextInput('main_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), (string) ($config['main_texts']['main_pretext'] ?? ''), 4, array(
+        $this->addTextInLanguages($form, 'main_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), 'main_texts', 'main_pretext', 4, array(
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC'
         ));
         $form->addCheckbox('usr_login_name', $gL10n->get('SYS_USERNAME'), (bool) $config['usr_login_name']['displayed'], array(
@@ -162,7 +188,7 @@ final class PreferencesPresenter
             $categories[$catId]['fields'][] = 'usf_' . $usfId;
         }
 
-        $form->addMultilineTextInput('main_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), (string) ($config['main_texts']['main_posttext'] ?? ''), 4, array(
+        $this->addTextInLanguages($form, 'main_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), 'main_texts', 'main_posttext', 4, array(
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC'
         ));
         $form->addSubmitButton('adm_button_save_pdm_displayedfields', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
@@ -197,13 +223,13 @@ final class PreferencesPresenter
                     'login' => false,
                     'fields' => array()
                 );
-                $form->addMultilineTextInput('cat_' . $catId . '_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), (string) ($config['cat_texts'][$catId . '_pretext'] ?? ''), 2);
-                $form->addMultilineTextInput('cat_' . $catId . '_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), (string) ($config['cat_texts'][$catId . '_posttext'] ?? ''), 2);
+                $this->addTextInLanguages($form, 'cat_' . $catId . '_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), 'cat_texts', $catId . '_pretext', 2);
+                $this->addTextInLanguages($form, 'cat_' . $catId . '_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), 'cat_texts', $catId . '_posttext', 2);
 
                 if ($field->getValue('cat_name_intern') === 'BASIC_DATA' && $config['usr_login_name']['displayed']) {
                     $categories[$catId]['login'] = true;
                     $form->addCheckbox('usr_login_name_rqd', $gL10n->get('SYS_USERNAME'), (bool) $config['usr_login_name']['required']);
-                    $form->addMultilineTextInput('usr_login_name_fieldtext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT'), (string) ($config['usr_login_name']['fieldtext'] ?? ''), 1);
+                    $this->addTextInLanguages($form, 'usr_login_name_fieldtext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT'), 'usr_login_name', 'fieldtext', 1);
                 }
             }
 
@@ -215,7 +241,7 @@ final class PreferencesPresenter
                 $requiredByAdmidio || in_array($usfId, array_map('intval', (array) $config['fields']['required_fields']), true),
                 array('property' => $requiredByAdmidio ? FormPresenter::FIELD_DISABLED : FormPresenter::FIELD_DEFAULT)
             );
-            $form->addMultilineTextInput('fieldtext_' . $usfId, $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT'), (string) ($config['field_texts'][$usfId . '_fieldtext'] ?? ''), 1);
+            $this->addTextInLanguages($form, 'fieldtext_' . $usfId, $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT'), 'field_texts', $usfId . '_fieldtext', 1);
             $categories[$catId]['fields'][] = $usfId;
         }
 
@@ -339,6 +365,19 @@ final class PreferencesPresenter
             'defaultValue' => ($config['options']['captcha'] ?? 'altcha') === 'admidio' ? 'admidio' : 'altcha',
             'showContextDependentFirstEntry' => false,
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC'
+        ));
+        // weitere Sprachen für eigene Texte; die Sprache der Organisation ist immer die Hauptsprache
+        $languages = array();
+        foreach (array_keys($gL10n->getAvailableLanguages()) as $language) {
+            if ($language !== Helper::mainLanguage()) {
+                $languages[$language] = Helper::languageName($language);
+            }
+        }
+        asort($languages, SORT_NATURAL | SORT_FLAG_CASE);
+        $form->addSelectBox('languages', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES'), $languages, array(
+            'defaultValue' => Helper::textLanguages($this->pPreferences),
+            'multiselect' => true,
+            'helpTextId' => array('PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGES_DESC', array(Helper::languageName(Helper::mainLanguage())))
         ));
         $form->addRadioButton('menu_visibility', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY'), array(
             0 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO'),

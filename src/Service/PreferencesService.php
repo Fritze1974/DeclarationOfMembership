@@ -61,6 +61,12 @@ final class PreferencesService
                 if (isset($formData['auto_login_name'])) {
                     $pPreferences->config['options']['auto_login_name'] = (int) $formData['auto_login_name'] === 1 ? 1 : 0;
                 }
+                // nur Sprachen, die Admidio kennt, ohne die Sprache der Organisation
+                $available = $gL10n->getAvailableLanguages();
+                $pPreferences->config['options']['languages'] = array_values(array_unique(array_filter(
+                    array_map('strval', (array) ($formData['languages'] ?? array())),
+                    static fn(string $language): bool => isset($available[$language]) && $language !== Helper::mainLanguage()
+                )));
                 $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
                 $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
                 if (isset($formData['captcha'])) {
@@ -118,7 +124,7 @@ final class PreferencesService
                 break;
 
             case 'DisplayedFields':
-                $pPreferences->config['main_texts'] = array();
+                $pPreferences->config['main_texts'] = self::keepOtherTranslations($pPreferences, 'main_texts');
                 $pPreferences->config['fields']['profile_fields'] = array();
 
                 foreach ($gProfileFields->getProfileFields() as $field) {
@@ -129,18 +135,19 @@ final class PreferencesService
                 if (count($pPreferences->config['fields']['profile_fields']) === 0) {
                     $pPreferences->config['fields']['profile_fields'] = array('');
                 }
-                if (trim((string) ($formData['main_pretext'] ?? '')) !== '') {
-                    $pPreferences->config['main_texts']['main_pretext'] = (string) $formData['main_pretext'];
-                }
-                if (trim((string) ($formData['main_posttext'] ?? '')) !== '') {
-                    $pPreferences->config['main_texts']['main_posttext'] = (string) $formData['main_posttext'];
+                foreach (array('main_pretext', 'main_posttext') as $key) {
+                    foreach (self::suffixes($pPreferences) as $suffix) {
+                        if (trim((string) ($formData[$key . $suffix] ?? '')) !== '') {
+                            $pPreferences->config['main_texts'][$key . $suffix] = (string) $formData[$key . $suffix];
+                        }
+                    }
                 }
                 $pPreferences->config['usr_login_name']['displayed'] = (int) ($formData['usr_login_name'] ?? 0) === 1 ? 1 : 0;
                 break;
 
             case 'RequiredFields':
-                $pPreferences->config['cat_texts'] = array();
-                $pPreferences->config['field_texts'] = array();
+                $pPreferences->config['cat_texts'] = self::keepOtherTranslations($pPreferences, 'cat_texts');
+                $pPreferences->config['field_texts'] = self::keepOtherTranslations($pPreferences, 'field_texts');
                 $pPreferences->config['fields']['required_fields'] = array();
 
                 foreach ($gProfileFields->getProfileFields() as $field) {
@@ -149,14 +156,16 @@ final class PreferencesService
                     if ((int) ($formData['rqd_' . $usfId] ?? 0) === 1) {
                         $pPreferences->config['fields']['required_fields'][] = $usfId;
                     }
-                    foreach (array('pretext', 'posttext') as $kind) {
-                        $key = 'cat_' . $catId . '_' . $kind;
-                        if (trim((string) ($formData[$key] ?? '')) !== '') {
-                            $pPreferences->config['cat_texts'][$catId . '_' . $kind] = (string) $formData[$key];
+                    foreach (self::suffixes($pPreferences) as $suffix) {
+                        foreach (array('pretext', 'posttext') as $kind) {
+                            $key = 'cat_' . $catId . '_' . $kind . $suffix;
+                            if (trim((string) ($formData[$key] ?? '')) !== '') {
+                                $pPreferences->config['cat_texts'][$catId . '_' . $kind . $suffix] = (string) $formData[$key];
+                            }
                         }
-                    }
-                    if (trim((string) ($formData['fieldtext_' . $usfId] ?? '')) !== '') {
-                        $pPreferences->config['field_texts'][$usfId . '_fieldtext'] = (string) $formData['fieldtext_' . $usfId];
+                        if (trim((string) ($formData['fieldtext_' . $usfId . $suffix] ?? '')) !== '') {
+                            $pPreferences->config['field_texts'][$usfId . '_fieldtext' . $suffix] = (string) $formData['fieldtext_' . $usfId . $suffix];
+                        }
                     }
                 }
                 if (count($pPreferences->config['fields']['required_fields']) === 0) {
@@ -165,14 +174,49 @@ final class PreferencesService
                 if (isset($formData['usr_login_name_rqd'])) {
                     $pPreferences->config['usr_login_name']['required'] = (int) $formData['usr_login_name_rqd'] === 1 ? 1 : 0;
                 }
-                if (isset($formData['usr_login_name_fieldtext'])) {
-                    $pPreferences->config['usr_login_name']['fieldtext'] = (string) $formData['usr_login_name_fieldtext'];
+                foreach (self::suffixes($pPreferences) as $suffix) {
+                    if (isset($formData['usr_login_name_fieldtext' . $suffix])) {
+                        $pPreferences->config['usr_login_name']['fieldtext' . $suffix] = (string) $formData['usr_login_name_fieldtext' . $suffix];
+                    }
                 }
                 break;
         }
 
         $pPreferences->save();
         return $gL10n->get('SYS_SAVE_DATA');
+    }
+
+    /**
+     * Endungen der Feld-IDs eigener Texte: '' für die Hauptsprache, dann z. B. '_l10n_fr' je weiterer Sprache
+     *
+     * @return array<int,string>
+     */
+    public static function suffixes(ConfigTable $pPreferences): array
+    {
+        return array_column(Helper::languageTabs($pPreferences), 'suffix');
+    }
+
+    /**
+     * Übersetzungen eines Abschnitts in Sprachen, die gerade nicht gewählt sind. Sie bleiben erhalten, wenn
+     * das Formular sie nicht enthält, und erscheinen wieder, sobald die Sprache erneut gewählt wird.
+     *
+     * @return array<string,string>
+     */
+    private static function keepOtherTranslations(ConfigTable $pPreferences, string $section): array
+    {
+        $current = Helper::textLanguages($pPreferences);
+        return array_filter(
+            (array) ($pPreferences->config[$section] ?? array()),
+            static function ($key) use ($current): bool {
+                $key = (string) $key;
+                if (!Helper::isTranslationKey($key)) {
+                    return false;
+                }
+                $language = substr($key, strpos($key, Helper::LANGUAGE_SEPARATOR) + strlen(Helper::LANGUAGE_SEPARATOR));
+                return !in_array($language, $current, true);
+            },
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**
