@@ -69,15 +69,23 @@ try {
     $currentText = static function (string $key) use ($applicationService, $pPreferences): string {
         if ($key === 'saved_page'
             && trim(strip_tags((string) ($pPreferences->config['application_texts']['saved_page'] ?? ''))) === '') {
-            return $applicationService->isOptinEnabled() ? ApplicationService::getDefaultText('saved_page_optin') : ApplicationService::getDefaultText('saved_page');
+            $language = Helper::mainLanguage();
+            return ApplicationService::getDefaultText($applicationService->isOptinEnabled() ? 'saved_page_optin' : 'saved_page', $language);
         }
-        return $applicationService->getText($key);
+        return $applicationService->getText($key, false);
     };
     // wurde ein eigener Text gespeichert?
     $isCustom = static function (string $key) use ($pPreferences, $texts): bool {
         $configKey = $texts[$key][1] ? $key . '_body' : $key;
-        return trim(strip_tags((string) ($pPreferences->config['application_texts'][$configKey] ?? ''))) !== ''
-            || ($texts[$key][1] && trim((string) ($pPreferences->config['application_texts'][$key . '_subject'] ?? '')) !== '');
+        foreach ((array) $pPreferences->config['application_texts'] as $storedKey => $value) {
+            $storedKey = (string) $storedKey;
+            $isText = $storedKey === $configKey || str_starts_with($storedKey, $configKey . Helper::LANGUAGE_SEPARATOR)
+                || ($texts[$key][1] && ($storedKey === $key . '_subject' || str_starts_with($storedKey, $key . '_subject' . Helper::LANGUAGE_SEPARATOR)));
+            if ($isText && trim(strip_tags((string) $value)) !== '') {
+                return true;
+            }
+        }
+        return false;
     };
 
     switch ($getMode) {
@@ -96,9 +104,20 @@ try {
                     . '<span class="badge ' . ($custom ? 'text-bg-primary">' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_CUSTOM') : 'text-bg-secondary">' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_DEFAULT')) . '</span></div>'
                     . '<div class="card-body"><p class="text-body-secondary small">' . $gL10n->get($definition[0] . '_DESC') . '</p>';
                 if ($definition[1]) {
-                    $html .= '<p><strong>' . $gL10n->get('SYS_SUBJECT') . ':</strong> ' . SecurityUtils::encodeHTML($applicationService->getText($key . '_subject')) . '</p>';
+                    $html .= '<p><strong>' . $gL10n->get('SYS_SUBJECT') . ':</strong> ' . SecurityUtils::encodeHTML($applicationService->getText($key . '_subject', false)) . '</p>';
                 }
-                $html .= '<div class="pdm-text-preview border rounded p-2 mb-3">' . $currentText($definition[1] ? $key . '_body' : $key) . '</div>'
+                $html .= '<div class="pdm-text-preview border rounded p-2 mb-3">' . $currentText($definition[1] ? $key . '_body' : $key) . '</div>';
+                // weitere Sprachen, in denen der Text gepflegt ist
+                $translated = array();
+                foreach (Helper::textLanguages($pPreferences) as $language) {
+                    if (trim(strip_tags((string) ($pPreferences->config['application_texts'][Helper::textKey($definition[1] ? $key . '_body' : $key, $language)] ?? ''))) !== '') {
+                        $translated[] = '<span class="badge text-bg-info" lang="' . $language . '">' . SecurityUtils::encodeHTML(Helper::languageName($language)) . '</span>';
+                    }
+                }
+                if (count($translated) > 0) {
+                    $html .= '<p class="d-flex flex-wrap align-items-center gap-1">' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TRANSLATED_INTO') . ' ' . implode(' ', $translated) . '</p>';
+                }
+                $html .= ''
                     . '<div class="d-flex flex-wrap gap-2">'
                     . '<a class="btn btn-primary" href="' . SecurityUtils::encodeUrl($urlPage, array('mode' => 'edit', 'text' => $key)) . '"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('SYS_EDIT') . '</a>';
                 if ($custom) {
@@ -131,16 +150,21 @@ try {
                 SecurityUtils::encodeUrl($urlPage, array('mode' => 'save', 'text' => $getText)),
                 $page
             );
-            if ($texts[$getText][1]) {
-                $form->addInput('msg_subject', $gL10n->get('SYS_SUBJECT'), $applicationService->getText($getText . '_subject'), array(
-                    'maxLength' => 255,
-                    'property' => FormPresenter::FIELD_REQUIRED
-                ));
+            // ein Text je Sprache: in der Hauptsprache der eigene Text oder der Standardtext (Pflicht),
+            // in weiteren Sprachen nur die gespeicherte Übersetzung (leer = Text einer anderen Sprache, siehe Hinweis)
+            $bodyKey = $texts[$getText][1] ? $getText . '_body' : $getText;
+            foreach (Helper::languageTabs($pPreferences) as $language) {
+                $main = $language['main'];
+                if ($texts[$getText][1]) {
+                    $form->addInput('msg_subject' . $language['suffix'], $main ? $gL10n->get('SYS_SUBJECT') : Helper::languageLabel($gL10n->get('SYS_SUBJECT'), $language['code']),
+                        $main ? $applicationService->getText($getText . '_subject', false) : (string) ($pPreferences->config['application_texts'][Helper::textKey($getText . '_subject', $language['code'])] ?? ''),
+                        array('maxLength' => 255, 'property' => $main ? FormPresenter::FIELD_REQUIRED : FormPresenter::FIELD_DEFAULT));
+                }
+                $form->addEditor('msg_body' . $language['suffix'], $main ? $gL10n->get('SYS_TEXT') : Helper::languageLabel($gL10n->get('SYS_TEXT'), $language['code']),
+                    $main ? $currentText($bodyKey) : (string) ($pPreferences->config['application_texts'][Helper::textKey($bodyKey, $language['code'])] ?? ''),
+                    array('toolbar' => 'AdmidioNoMedia', 'property' => $main ? FormPresenter::FIELD_REQUIRED : FormPresenter::FIELD_DEFAULT));
             }
-            $form->addEditor('msg_body', $gL10n->get('SYS_TEXT'), $currentText($texts[$getText][1] ? $getText . '_body' : $getText), array(
-                'toolbar' => 'AdmidioNoMedia',
-                'property' => FormPresenter::FIELD_REQUIRED
-            ));
+            $page->assignSmartyVariable('pdmLanguages', Helper::languageTabs($pPreferences));
             $form->addSubmitButton('adm_button_save', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg'));
 
             $page->assignSmartyVariable('pdmTextDescription', $gL10n->get($texts[$getText][0] . '_DESC'));
@@ -154,11 +178,11 @@ try {
             $textForm = $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
             $formValues = $textForm->validate($_POST);
 
-            if ($texts[$getText][1]) {
-                $pPreferences->config['application_texts'][$getText . '_subject'] = (string) ($formValues['msg_subject'] ?? '');
-                $pPreferences->config['application_texts'][$getText . '_body'] = (string) ($formValues['msg_body'] ?? '');
-            } else {
-                $pPreferences->config['application_texts'][$getText] = (string) ($formValues['msg_body'] ?? '');
+            foreach (Helper::languageTabs($pPreferences) as $language) {
+                if ($texts[$getText][1]) {
+                    $pPreferences->config['application_texts'][Helper::textKey($getText . '_subject', $language['code'])] = (string) ($formValues['msg_subject' . $language['suffix']] ?? '');
+                }
+                $pPreferences->config['application_texts'][Helper::textKey($texts[$getText][1] ? $getText . '_body' : $getText, $language['code'])] = (string) ($formValues['msg_body' . $language['suffix']] ?? '');
             }
             $pPreferences->save();
 
@@ -170,11 +194,14 @@ try {
         case 'reset':
             SecurityUtils::validateCsrfToken((string) ($_POST['adm_csrf_token'] ?? ''));
 
-            if ($texts[$getText][1]) {
-                $pPreferences->config['application_texts'][$getText . '_subject'] = '';
-                $pPreferences->config['application_texts'][$getText . '_body'] = '';
-            } else {
-                $pPreferences->config['application_texts'][$getText] = '';
+            // Haupttext und alle Übersetzungen dieses Textes zurücksetzen
+            $prefixes = $texts[$getText][1] ? array($getText . '_subject', $getText . '_body') : array($getText);
+            foreach (array_keys((array) $pPreferences->config['application_texts']) as $storedKey) {
+                foreach ($prefixes as $prefix) {
+                    if ($storedKey === $prefix || str_starts_with((string) $storedKey, $prefix . Helper::LANGUAGE_SEPARATOR)) {
+                        $pPreferences->config['application_texts'][$storedKey] = '';
+                    }
+                }
             }
             $pPreferences->save();
 

@@ -208,6 +208,7 @@ class ApplicationService
 
             $user->setValue('usr_valid', 0);
             $user->save();
+            $this->rememberApplicantLanguage($user);
 
             $token = SecurityUtils::getRandomString(50);
             $sql = 'INSERT INTO ' . self::getTableName() . ' (pda_org_id, pda_usr_id, pda_token, pda_timestamp)
@@ -234,6 +235,7 @@ class ApplicationService
         $gDb->startTransaction();
         $user->setValue('usr_valid', 1);
         $user->save();
+        $this->rememberApplicantLanguage($user);
         $this->activateApplicant($user);
         $gDb->endTransaction();
 
@@ -371,6 +373,7 @@ class ApplicationService
         $gDb->endTransaction();
 
         $this->sendMailToUser('accept', $user);
+        self::forgetApplicantLanguage($usrId);
 
         // optional: Zugangsdaten erzeugen und senden (geht nur mit E-Mail-Adresse und den Rechten von Admidio dafür)
         if (!empty($this->pPreferences->config['application']['send_login'])) {
@@ -408,6 +411,7 @@ class ApplicationService
         if ($sendMail) {
             $this->sendMailToUser('refuse', $user);
         }
+        self::forgetApplicantLanguage((int) $user->getValue('usr_id'));
 
         if (!empty($this->pPreferences->config['application']['delete_refused'])) {
             $user->delete();
@@ -610,6 +614,7 @@ class ApplicationService
         global $gDb, $gProfileFields;
 
         $gDb->queryPrepared('DELETE FROM ' . self::getTableName() . ' WHERE pda_usr_id = ?', array($usrId));
+        self::forgetApplicantLanguage($usrId);
 
         $user = new User($gDb, $gProfileFields, $usrId);
         if ((int) $user->getValue('usr_id') > 0 && !$user->getValue('usr_valid')) {
@@ -642,10 +647,11 @@ class ApplicationService
                 $roleIds = $gDb->queryPrepared($sql, array((int) $gCurrentOrgId))->fetchAll(\PDO::FETCH_COLUMN);
             }
 
+            // der Vorstand erhält die Benachrichtigung in der Sprache der Organisation
             $email = $this->createEmail('notify', $user, array(
                 '#applications_link#' => Helper::url('applications.php'),
                 '#user_email#' => (string) $user->getValue('EMAIL')
-            ));
+            ), Helper::mainLanguage());
             if ($email === null) {
                 return;
             }
@@ -688,7 +694,7 @@ class ApplicationService
         }
 
         try {
-            $email = $this->createEmail($type, $user, $replaces);
+            $email = $this->createEmail($type, $user, $replaces, self::getApplicantLanguage((int) $user->getValue('usr_id')));
             if ($email === null) {
                 $this->mailErrors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NO_SENDER');
                 return false;
@@ -715,7 +721,7 @@ class ApplicationService
      * @return Email|null **null**, wenn keine Absenderadresse festgelegt ist
      * @throws Exception
      */
-    private function createEmail(string $type, User $user, array $replaces = array()): ?Email
+    private function createEmail(string $type, User $user, array $replaces = array(), ?string $language = null): ?Email
     {
         global $gSettingsManager, $gCurrentOrganization;
 
@@ -731,8 +737,12 @@ class ApplicationService
 
         $email = new Email();
         $email->setSender($senderEmail, $gCurrentOrganization->getValue('org_longname'));
-        $email->setSubject(StringUtils::strMultiReplace($this->getText($type . '_subject'), $replaces));
-        $email->setText(StringUtils::strMultiReplace($this->getText($type . '_body'), $replaces));
+        $texts = self::inLanguage($language, fn(): array => array(
+            Helper::translate($this->getText($type . '_subject')),
+            Helper::translate($this->getText($type . '_body'))
+        ));
+        $email->setSubject(StringUtils::strMultiReplace($texts[0], $replaces));
+        $email->setText(StringUtils::strMultiReplace($texts[1], $replaces));
         $email->setHtmlMail();
 
         return $email;
@@ -761,13 +771,17 @@ class ApplicationService
      * aus der Sprachdatei verwendet.
      *
      * @param string $key z.B. optin_subject, accept_body, confirm_page
+     * @param bool $localized **false** = immer der Haupttext (zum Bearbeiten in den Einstellungen)
      * @return string
      */
-    public function getText(string $key): string
+    public function getText(string $key, bool $localized = true): string
     {
-        $text = (string) ($this->pPreferences->config['application_texts'][$key] ?? '');
+        $text = $localized
+            ? Helper::localizedText($this->pPreferences, 'application_texts', $key)
+            : (string) ($this->pPreferences->config['application_texts'][$key] ?? '');
         if (trim(strip_tags($text)) === '') {
-            $text = self::getDefaultText($key);
+            // zum Bearbeiten den Standardtext in der Sprache des Hauptfelds, nicht in der Sprache der Oberfläche
+            $text = self::getDefaultText($key, $localized ? null : Helper::mainLanguage());
         }
         return $text;
     }
@@ -776,11 +790,83 @@ class ApplicationService
      * Standardtext aus der Sprachdatei
      *
      * @param string $key
+     * @param string|null $language Sprache des Textes; ohne Angabe die aktuelle Sprache
      * @return string
      */
-    public static function getDefaultText(string $key): string
+    public static function getDefaultText(string $key, ?string $language = null): string
     {
-        return $GLOBALS['gL10n']->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_' . strtoupper($key));
+        return self::inLanguage($language, static fn(): string => $GLOBALS['gL10n']->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_' . strtoupper($key)));
+    }
+
+    /**
+     * Führt eine Funktion mit einer anderen Sprache aus (z. B. für E-Mails in der Sprache des Empfängers) und stellt
+     * danach die bisherige Sprache wieder her.
+     *
+     * @template T
+     * @param string|null $language
+     * @param callable():T $callback
+     * @return T
+     */
+    private static function inLanguage(?string $language, callable $callback): mixed
+    {
+        global $gL10n;
+
+        $previous = $gL10n->getLanguage();
+        if ($language === null || $language === '' || $language === $previous || !$gL10n->setLanguage($language)) {
+            return $callback();
+        }
+        try {
+            return $callback();
+        } finally {
+            $gL10n->setLanguage($previous);
+        }
+    }
+
+    /**
+     * Merkt sich bei mehrsprachigen Texten die Sprache des Antragstellers für spätere E-Mails
+     */
+    private function rememberApplicantLanguage(User $user): void
+    {
+        global $gDb, $gL10n, $gCurrentOrgId;
+
+        if (count(Helper::textLanguages($this->pPreferences)) === 0) {
+            return;
+        }
+        $usrId = (int) $user->getValue('usr_id');
+        self::forgetApplicantLanguage($usrId);
+        $gDb->queryPrepared(
+            'INSERT INTO ' . ConfigTable::getTableNameStatic() . ' (plp_org_id, plp_name, plp_value) VALUES (?, ?, ?)',
+            array((int) $gCurrentOrgId, self::applicantLanguageKey($usrId), substr($gL10n->getLanguage(), 0, 10))
+        );
+    }
+
+    /**
+     * Gespeicherte Sprache eines Antragstellers (null = keine gespeichert)
+     */
+    private static function getApplicantLanguage(int $usrId): ?string
+    {
+        global $gDb;
+
+        $value = $gDb->queryPrepared(
+            'SELECT plp_value FROM ' . ConfigTable::getTableNameStatic() . ' WHERE plp_name = ? ORDER BY plp_id DESC',
+            array(self::applicantLanguageKey($usrId))
+        )->fetchColumn();
+        return $value === false || $value === null || $value === '' ? null : (string) $value;
+    }
+
+    /**
+     * Entfernt die gespeicherte Sprache eines Antragstellers
+     */
+    private static function forgetApplicantLanguage(int $usrId): void
+    {
+        global $gDb;
+
+        $gDb->queryPrepared('DELETE FROM ' . ConfigTable::getTableNameStatic() . ' WHERE plp_name = ?', array(self::applicantLanguageKey($usrId)));
+    }
+
+    private static function applicantLanguageKey(int $usrId): string
+    {
+        return ConfigTable::SHORTCUT . '__applicant_language__' . $usrId;
     }
 
     /**
