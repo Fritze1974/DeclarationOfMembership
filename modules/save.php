@@ -186,9 +186,9 @@ try {
 
     $savedText = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED');
     if ($applicationService->isEnabled()) {
-        $custom = (string) ($config['application_texts']['saved_page'] ?? '');
+        $custom = Helper::localizedText($pPreferences, 'application_texts', 'saved_page');
         $savedText = trim(strip_tags($custom)) !== ''
-            ? $custom
+            ? Helper::translate($custom)
             : ($optinPending ? ApplicationService::getDefaultText('saved_page_optin') : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED'));
         $savedText = StringUtils::strMultiReplace($savedText, array_map(
             static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'),

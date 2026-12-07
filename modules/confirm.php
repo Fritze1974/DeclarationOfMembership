@@ -55,7 +55,7 @@ try {
 
         $gMessage->setForwardUrl($gHomepage);
         $gMessage->show(StringUtils::strMultiReplace(
-            $applicationService->getText('confirm_page'),
+            Helper::translate($applicationService->getText('confirm_page')),
             array_map(static fn($v): string => SecurityUtils::encodeHTML((string) $v), ApplicationService::getDefaultReplaces($user))
         ));
         // => EXIT

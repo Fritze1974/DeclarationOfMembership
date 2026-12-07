@@ -103,14 +103,14 @@ try {
         if (!isset($categories[$catId])) {
             $categories[$catId] = array(
                 'name' => $category,
-                'pre' => Helper::createHtml($config['cat_texts'][$catId . '_pretext'] ?? ''),
-                'post' => Helper::createHtml($config['cat_texts'][$catId . '_posttext'] ?? ''),
+                'pre' => Helper::createHtml(Helper::localizedText($pPreferences, 'cat_texts', $catId . '_pretext')),
+                'post' => Helper::createHtml(Helper::localizedText($pPreferences, 'cat_texts', $catId . '_posttext')),
                 'fields' => array()
             );
 
             // Anmeldename (nur ohne eigenes Antragsverfahren) am Anfang der Stammdaten
             if ($loginHere) {
-                $loginText = Helper::createHtml($config['usr_login_name']['fieldtext'] ?? '');
+                $loginText = Helper::createHtml(Helper::localizedText($pPreferences, 'usr_login_name', 'fieldtext'));
                 $form->addInput('usr_login_name', $gL10n->get('SYS_USERNAME'), '', array(
                     'maxLength' => 254,
                     'helpTextId' => $loginText,
@@ -129,7 +129,7 @@ try {
         // Hilfetext unter dem Feld: der Infotext aus den Einstellungen („Pflichtfelder und Infotexte“) ist für
         // dieses Formular geschrieben und ersetzt deshalb die Beschreibung des Profilfelds; ohne Infotext
         // erscheint die Beschreibung. So steht unter jedem Feld höchstens ein Text.
-        $helpId = Helper::createHtml($config['field_texts'][$usfId . '_fieldtext'] ?? '');
+        $helpId = Helper::createHtml(Helper::localizedText($pPreferences, 'field_texts', $usfId . '_fieldtext'));
         if ($helpId === '' && (string) $gProfileFields->getProperty($usfNameIntern, 'usf_description') !== '') {
             $helpId = (string) $gProfileFields->getProperty($usfNameIntern, 'usf_description');
             if (Language::isTranslationStringId($helpId)) {
@@ -254,8 +254,8 @@ try {
     }
 
     $page->assignSmartyVariable('pdmCategories', $categories);
-    $page->assignSmartyVariable('pdmPretext', Helper::createHtml($config['main_texts']['main_pretext'] ?? ''));
-    $page->assignSmartyVariable('pdmPosttext', Helper::createHtml($config['main_texts']['main_posttext'] ?? ''));
+    $page->assignSmartyVariable('pdmPretext', Helper::createHtml(Helper::localizedText($pPreferences, 'main_texts', 'main_pretext')));
+    $page->assignSmartyVariable('pdmPosttext', Helper::createHtml(Helper::localizedText($pPreferences, 'main_texts', 'main_posttext')));
     $page->assignSmartyVariable('pdmSpamProtectionHtml', $spamHtml);
     $page->assignSmartyVariable('pdmHasFields', $findFields);
     $page->assignSmartyVariable('pdmIsAuthorized', Helper::isUserAuthorizedForPreferences($pPreferences));
