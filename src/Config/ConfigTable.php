@@ -88,6 +88,8 @@ class ConfigTable
         $config['main_texts'] = array();
         $config['cat_texts'] = array();
         $config['field_texts'] = array();
+        // Sprache von Antragstellern für spätere E-Mails (nur mit weiteren Sprachen für eigene Texte, Schlüssel = usr_id)
+        $config['applicant_language'] = array();
 
         $config['fields'] = array(
             'profile_fields' => array(''),
@@ -122,6 +124,8 @@ class ConfigTable
         $config['options']['menu_visibility'] = 0;
         // weitere Rollen, die den Menüeintrag bei menu_visibility = 1 sehen
         $config['options']['menu_roles'] = array();
+        // weitere Sprachen für eigene Texte (Sprachcodes von Admidio, ohne die Sprache der Organisation)
+        $config['options']['languages'] = array();
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
         $config['application'] = array(
@@ -188,9 +192,13 @@ class ConfigTable
             }
         }
 
-        // übrig sind nur Einträge, die das Plugin nicht mehr verwendet (z. B. install/menu_item_id)
+        // übrig sind nur Einträge, die das Plugin nicht mehr verwendet (z. B. install/menu_item_id),
+        // und Übersetzungen eigener Texte (z. B. msg_body_l10n_fr), die erhalten bleiben
         foreach ($config_ist as $section => $sectiondata) {
             foreach ($sectiondata as $key => $value) {
+                if (Helper::isTranslationKey((string) $key)) {
+                    continue;
+                }
                 $GLOBALS['gDb']->queryPrepared(
                     'DELETE FROM ' . $this->table_name . ' WHERE plp_name = ? AND plp_org_id = ?',
                     array(self::SHORTCUT . '__' . $section . '__' . $key, $GLOBALS['gCurrentOrgId'])

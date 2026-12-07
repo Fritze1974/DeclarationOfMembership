@@ -14,6 +14,7 @@
 namespace AdmidioPlugin\DeclarationOfMembership;
 
 use Admidio\Infrastructure\Email;
+use Admidio\Infrastructure\Language;
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginRegistry;
 use Admidio\Infrastructure\Utils\SecurityUtils;
@@ -150,13 +151,197 @@ final class Helper
     }
 
     /**
+     * Trennzeichen zwischen dem Schlüssel eines eigenen Textes und dem Sprachcode seiner Übersetzung,
+     * z. B. main_pretext_l10n_fr. Der Haupttext hat keinen Sprachcode.
+     */
+    public const LANGUAGE_SEPARATOR = '_l10n_';
+
+    /**
+     * Hauptsprache der eigenen Texte: die Sprache der Organisation. In ihr stehen die Texte ohne Sprachcode.
+     */
+    public static function mainLanguage(): string
+    {
+        return (string) $GLOBALS['gSettingsManager']->getString('system_language');
+    }
+
+    /**
+     * Sprachen, in denen eigene Texte zusätzlich gepflegt werden (ohne Hauptsprache). Es zählen nur Sprachen,
+     * die Admidio kennt.
+     *
+     * @return array<int,string> Sprachcodes, z. B. array('en', 'fr')
+     */
+    public static function textLanguages(ConfigTable $pPreferences): array
+    {
+        $available = $GLOBALS['gL10n']->getAvailableLanguages();
+        $main = self::mainLanguage();
+        $languages = array();
+        foreach ((array) ($pPreferences->config['options']['languages'] ?? array()) as $language) {
+            $language = (string) $language;
+            if ($language !== '' && $language !== $main && isset($available[$language]) && !in_array($language, $languages, true)) {
+                $languages[] = $language;
+            }
+        }
+        return $languages;
+    }
+
+    /**
+     * Name einer Sprache in dieser Sprache, z. B. „Français“ oder „Deutsch (Sie)“
+     */
+    public static function languageName(string $language): string
+    {
+        $name = (string) ($GLOBALS['gL10n']->getAvailableLanguages()[$language] ?? $language);
+        // Admidio führt die Sprachen als „Englischer Name - eigener Name“
+        $position = strpos($name, ' - ');
+        return $position === false ? $name : substr($name, $position + 3);
+    }
+
+    /**
+     * Schlüssel eines eigenen Textes in einer Sprache (die Hauptsprache hat keinen Sprachcode)
+     */
+    public static function textKey(string $key, string $language): string
+    {
+        return $language === '' || $language === self::mainLanguage() ? $key : $key . self::LANGUAGE_SEPARATOR . $language;
+    }
+
+    /**
+     * Ist der Schlüssel die Übersetzung eines eigenen Textes?
+     */
+    public static function isTranslationKey(string $key): bool
+    {
+        return str_contains($key, self::LANGUAGE_SEPARATOR);
+    }
+
+    /**
+     * Reihenfolge, in der die Sprachen eines eigenen Textes für einen Besucher versucht werden:
+     * seine Sprache (auch du/Sie oder Länderfassung derselben Sprache), dann Englisch, dann die Hauptsprache.
+     *
+     * @param string|null $language Sprache des Besuchers oder Empfängers; ohne Angabe die aktuelle Sprache
+     * @return array<int,string>
+     */
+    public static function languageOrder(ConfigTable $pPreferences, ?string $language = null): array
+    {
+        $main = self::mainLanguage();
+        $languages = self::textLanguages($pPreferences);
+        $language ??= isset($GLOBALS['gL10n']) ? (string) $GLOBALS['gL10n']->getLanguage() : $main;
+        $base = strtolower(strtok($language, '-'));
+
+        $order = array();
+        if ($language === $main || in_array($language, $languages, true)) {
+            $order[] = $language;
+        } else {
+            foreach (array_merge(array($main), $languages) as $candidate) {
+                if (strtolower(strtok($candidate, '-')) === $base) {
+                    $order[] = $candidate;
+                    break;
+                }
+            }
+        }
+        if ($main === 'en' || in_array('en', $languages, true)) {
+            $order[] = 'en';
+        }
+        $order[] = $main;
+        return array_values(array_unique($order));
+    }
+
+    /**
+     * Eigener Text in der Sprache des Besuchers (siehe languageOrder()). Ist keine passende Übersetzung
+     * gepflegt, wird der Text der Hauptsprache verwendet.
+     *
+     * @param string $section z. B. main_texts, cat_texts, field_texts, application_texts, emailnotification
+     * @param string $key     Schlüssel des Textes in der Hauptsprache
+     * @param string|null $language Sprache des Empfängers; ohne Angabe die aktuelle Sprache
+     */
+    public static function localizedText(ConfigTable $pPreferences, string $section, string $key, ?string $language = null): string
+    {
+        $values = (array) ($pPreferences->config[$section] ?? array());
+        foreach (self::languageOrder($pPreferences, $language) as $candidate) {
+            $text = (string) ($values[self::textKey($key, $candidate)] ?? '');
+            if (trim(strip_tags($text)) !== '') {
+                return $text;
+            }
+        }
+        return (string) ($values[$key] ?? '');
+    }
+
+    /**
+     * Sprachen für die Reiter eines eigenen Textes in den Einstellungen: zuerst die Hauptsprache, dann die
+     * gewählten Sprachen. Je Sprache: Code, Endung der Feld-ID, Name, Hauptsprache ja/nein und der Hinweis,
+     * welcher Text bei leerem Feld erscheint.
+     *
+     * @return array<int,array{code:string,suffix:string,name:string,main:bool,hint:string}>
+     */
+    public static function languageTabs(ConfigTable $pPreferences): array
+    {
+        global $gL10n;
+
+        $main = self::mainLanguage();
+        $languages = self::textLanguages($pPreferences);
+        $tabs = array(array('code' => $main, 'suffix' => '', 'name' => self::languageName($main), 'main' => true, 'hint' => ''));
+        foreach ($languages as $language) {
+            $fallback = ($language !== 'en' && in_array('en', $languages, true))
+                ? $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_TWO', array(self::languageName($language), self::languageName('en'), self::languageName($main)))
+                : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_LANGUAGE_FALLBACK_ONE', array(self::languageName($language), self::languageName($main)));
+            $tabs[] = array('code' => $language, 'suffix' => self::LANGUAGE_SEPARATOR . $language, 'name' => self::languageName($language), 'main' => false, 'hint' => $fallback);
+        }
+        return $tabs;
+    }
+
+    /**
+     * Aktualisiert beim Tippen das Zeichen im Reiter einer Sprache (ausgefüllt oder leer)
+     */
+    public static function languageTabsJavascript(): string
+    {
+        return '
+            $(document).on("input", "[data-pdm-lang-tab]", function () {
+                var tab = document.getElementById(this.getAttribute("data-pdm-lang-tab"));
+                if (!tab) { return; }
+                var filled = this.value.trim() !== "";
+                var icon = tab.querySelector(".pdm-lang-state");
+                if (icon) {
+                    icon.classList.toggle("bi-check-circle-fill", filled);
+                    icon.classList.toggle("text-success", filled);
+                    icon.classList.toggle("bi-circle", !filled);
+                }
+                var text = tab.querySelector(".pdm-lang-state-text");
+                if (text) { text.textContent = filled ? text.dataset.filled : text.dataset.empty; }
+            });';
+    }
+
+    /**
+     * Bezeichnung des Eingabefelds einer Übersetzung, z. B. „Einleitungstext (Français)“
+     */
+    public static function languageLabel(string $label, string $language): string
+    {
+        return $label . ' (' . self::languageName($language) . ')';
+    }
+
+    /**
+     * Mehrsprachige Texte: Besteht ein Text nur aus einem Sprachschlüssel (z. B. EGV_HINWEIS_BANK), wird er
+     * in der Sprache des Besuchers ausgegeben. Eigene Schlüssel legt man in adm_my_files/languages/ an
+     * (de.xml, de-DE.xml, en.xml …); fehlt eine Sprache, nimmt Admidio Englisch. Unbekannte Schlüssel
+     * bleiben unverändert stehen.
+     */
+    public static function translate(?string $text): string
+    {
+        global $gL10n;
+
+        $text = (string) $text;
+        $key = trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($key === '' || !isset($gL10n) || !Language::isTranslationStringId($key)) {
+            return $text;
+        }
+        $translated = $gL10n->get($key);
+        return $translated === '#' . $key . '#' ? $text : $translated;
+    }
+
+    /**
      * Wandelt die Auszeichnungen der Einleitungs-, Schluss- und Infotexte in HTML um:
      * ##URL#Text## → Link, $$ … %% → fett, §§ → Zeilenumbruch.
      * Links sind nur mit http(s), mailto oder relativen Adressen erlaubt.
      */
     public static function createHtml(?string $str): string
     {
-        $str = (string) $str;
+        $str = self::translate($str);
         if ($str === '') {
             return '';
         }
@@ -212,8 +397,8 @@ final class Helper
                 '#organization_name#' => (string) $gCurrentOrganization->getValue('org_longname'),
                 '#organization_shortname#' => (string) $gCurrentOrganization->getValue('org_shortname')
             );
-            $email->setSubject(StringUtils::strMultiReplace((string) $pPreferences->config['emailnotification']['msg_subject'], $replaces));
-            $email->setText(StringUtils::strMultiReplace((string) $pPreferences->config['emailnotification']['msg_body'], $replaces));
+            $email->setSubject(StringUtils::strMultiReplace(self::translate(self::localizedText($pPreferences, 'emailnotification', 'msg_subject')), $replaces));
+            $email->setText(StringUtils::strMultiReplace(self::translate(self::localizedText($pPreferences, 'emailnotification', 'msg_body')), $replaces));
             $email->setHtmlMail();
             $result = $email->sendEmail();
             if ($result !== true) {
