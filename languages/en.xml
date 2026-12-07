@@ -28,7 +28,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_NAME">Plug-in name</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_VERSION">Version</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT">Final text</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">The following parameters are possible for all introductory and final texts:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\New line: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">The following parameters are possible for all introductory and final texts:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT">Introduction text</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Mandatory fields and info texts</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Here the displayed profile fields can be marked as mandatory fields. These fields must be filled in the declaration of membership. In addition, it is possible to define information texts. An info text replaces the description of the profile field below the field; without an info text, the description is shown.</string>    
