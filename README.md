@@ -4,6 +4,11 @@
 
 Version 4.0 requires Admidio 6.0 or newer and PHP 8.2 or newer. For Admidio 5 use version 3.0.2.
 
+### Documentation
+
+- [Handbuch (Deutsch)](docs/de/README.md)
+- [Manual (English)](docs/en/README.md)
+
 ### Installation
 
 1. Open Administration > Plugin manager and upload the zip file of the plugin.
