@@ -70,6 +70,12 @@ try {
         ? new User($gDb, $gProfileFields)                 // eigenes Antragsverfahren: Kontakt ohne Login
         : new UserRegistration($gDb, $gProfileFields);    // ohne Antragsverfahren: Registrierung von Admidio
 
+    if ($applicationService->isEnabled()) {
+        // sonst verwirft Admidio gesperrte Felder wie Vor- und Nachname ohne Meldung, wenn ein angemeldeter
+        // Genehmiger ohne das Recht, Profile zu bearbeiten, einen Antrag erfasst
+        $user->saveChangesWithoutRights();
+    }
+
     $displayed = array_map('intval', (array) $config['fields']['profile_fields']);
 
     foreach ($gProfileFields->getProfileFields() as $field) {
