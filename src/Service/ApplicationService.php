@@ -27,6 +27,7 @@ if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
 }
 
+use Admidio\Hooks\Hooks;
 use Admidio\Infrastructure\Email;
 use Admidio\Infrastructure\Exception;
 use Admidio\Infrastructure\Utils\SecurityUtils;
@@ -39,12 +40,26 @@ use AdmidioPlugin\DeclarationOfMembership\Helper;
 class ApplicationService
 {
     /**
+     * Hook (Resolver): Welche Personen können den Beitrag eines neuen Mitglieds zahlen?
+     * Argumente: ID der Organisation, ID der Rolle bei Aufnahme.
+     * Antwort: Namen nach UUID der Person oder null, wenn es nichts auszuwählen gibt.
+     */
+    public const HOOK_PAYERS = 'declarationofmembership_payers';
+
+    /**
+     * Hook (Aktion): Ein Antragsteller wurde aufgenommen, die Aufnahme ist bereits gespeichert.
+     * Argument: Array mit organization_id, user_id, role_id, accepted (Y-m-d), resolution (Y-m-d oder leer)
+     * und payer_uuid (UUID des gewählten Beitragszahlers oder leer). Ein Fehler macht die Aufnahme nicht rückgängig.
+     */
+    public const HOOK_ACCEPTED = 'declarationofmembership_accepted';
+
+    /**
      * @var ConfigTable Die Konfiguration des Plugins
      */
     private ConfigTable $pPreferences;
 
     /**
-     * @var array Meldungen über E-Mails, die nicht gesendet werden konnten
+     * @var array Meldungen über E-Mails, die nicht gesendet werden konnten, und andere Hinweise nach einer Entscheidung
      */
     private array $mailErrors = array();
 
@@ -461,10 +476,12 @@ class ApplicationService
      * und optional Zugangsdaten erzeugen.
      *
      * @param User $user
+     * @param string|null $resolutionDate Datum des Vorstandsbeschlusses (Y-m-d)
+     * @param string $payerUuid UUID des Beitragszahlers aus getPayers(), leer = zahlt selbst
      * @return void
      * @throws Exception
      */
-    public function acceptApplicant(User $user, ?string $resolutionDate = null): void
+    public function acceptApplicant(User $user, ?string $resolutionDate = null, string $payerUuid = ''): void
     {
         global $gDb, $gCurrentUser, $gSettingsManager;
 
@@ -480,6 +497,8 @@ class ApplicationService
         RecordService::decide($usrId, RecordService::STATUS_ACCEPTED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'), $resolutionDate);
 
         $gDb->endTransaction();
+
+        $this->reportAcceptance($usrId, $resolutionDate, $payerUuid);
 
         $this->sendMailToUser('accept', $user);
 
@@ -503,6 +522,58 @@ class ApplicationService
                 $GLOBALS['gLogger']->warning('DeclarationOfMembership: login data could not be sent: ' . $e->getMessage());
                 $this->mailErrors[] = $GLOBALS['gL10n']->get('PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NOT_SENT');
             }
+        }
+    }
+
+    /**
+     * Fragt andere Plugins, wer den Beitrag eines neuen Mitglieds zahlen kann. Ohne ein Plugin, das Beiträge
+     * verwaltet, gibt es keine Auswahl.
+     *
+     * @return array<string,string> Namen nach UUID, leer = keine Auswahl anzeigen
+     */
+    public function getPayers(): array
+    {
+        global $gCurrentOrgId, $gLogger;
+
+        try {
+            $payers = Hooks::resolve(self::HOOK_PAYERS, null, (int) $gCurrentOrgId, (int) $this->pPreferences->config['application']['member_role']);
+        } catch (\Throwable $e) {
+            // die Antragsliste muss auch mit einem fehlerhaften anderen Plugin benutzbar bleiben
+            $gLogger->warning('DeclarationOfMembership: payers could not be read: ' . $e->getMessage());
+            return array();
+        }
+
+        return is_array($payers) ? array_map('strval', $payers) : array();
+    }
+
+    /**
+     * Meldet anderen Plugins die Aufnahme. Sie ist schon gespeichert und bleibt auch bei einem Fehler bestehen.
+     *
+     * @param int $usrId
+     * @param string|null $resolutionDate
+     * @param string $payerUuid
+     * @return void
+     */
+    private function reportAcceptance(int $usrId, ?string $resolutionDate, string $payerUuid): void
+    {
+        global $gDb, $gCurrentOrgId, $gL10n, $gLogger;
+
+        try {
+            Hooks::doAction(self::HOOK_ACCEPTED, array(
+                'organization_id' => (int) $gCurrentOrgId,
+                'user_id' => $usrId,
+                'role_id' => (int) $this->pPreferences->config['application']['member_role'],
+                'accepted' => DATE_NOW,
+                'resolution' => (string) $resolutionDate,
+                'payer_uuid' => $payerUuid
+            ));
+        } catch (\Throwable $e) {
+            // eine offene Transaktion des anderen Plugins würde alles Weitere verwerfen
+            $gDb->rollback();
+            $gLogger->warning('DeclarationOfMembership: acceptance could not be processed by another plugin: ' . $e->getMessage());
+            // Einzelheiten nur bei Meldungen, die für Benutzer gedacht sind
+            $reason = $e instanceof Exception ? ' ' . htmlspecialchars(strip_tags($e->getMessage()), ENT_QUOTES) : '';
+            $this->mailErrors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE') . $reason;
         }
     }
 
@@ -924,7 +995,7 @@ class ApplicationService
     }
 
     /**
-     * Meldungen über E-Mails, die nicht gesendet werden konnten
+     * Meldungen über E-Mails, die nicht gesendet werden konnten, und andere Hinweise nach einer Entscheidung
      *
      * @return array
      */

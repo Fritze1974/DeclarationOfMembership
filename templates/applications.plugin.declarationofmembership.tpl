@@ -157,6 +157,17 @@
                                                                 id="resolution_date_{$applicant.uuid|escape:'html'}" value="{$pdmToday}" max="{$pdmToday}">
                                                         </div>
                                                     {/if}
+                                                    {if count($pdmPayers) > 0}
+                                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                                            <label class="form-label small mb-0" for="payer_{$applicant.uuid|escape:'html'}">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER')}</label>
+                                                            <select class="form-select form-select-sm focus-ring w-auto" style="max-width: 12rem" name="payer" id="payer_{$applicant.uuid|escape:'html'}">
+                                                                <option value="" selected>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF')}</option>
+                                                                {foreach $pdmPayers as $payerUuid => $payerName}
+                                                                    {if $payerUuid neq $applicant.uuid}<option value="{$payerUuid|escape:'html'}">{$payerName|escape:'html'}</option>{/if}
+                                                                {/foreach}
+                                                            </select>
+                                                        </div>
+                                                    {/if}
                                                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT')}</button>
                                                 </form>
                                                 <form class="pdm-application-action d-flex flex-wrap align-items-center justify-content-md-end gap-2" method="post"

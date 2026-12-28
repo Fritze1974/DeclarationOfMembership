@@ -120,6 +120,11 @@ With the option *Admission by board resolution* (card *Application procedure*, o
 resolution is asked for when an application (online or on paper) is accepted. It is preset to today, can be changed,
 must not be in the future and is shown in the tab *Accepted*. When the option is off, nothing of it is shown.
 
+If the plugin *Finance* is active as well, the payer can be selected when an application is accepted. Finance then
+enters payer, member number and date of accession. If something fails there, the acceptance stays and a note is shown.
+Without such a plugin nothing changes. Other plugins can register for the hooks `declarationofmembership_payers` and
+`declarationofmembership_accepted` in the same way.
+
 The deletion periods are set centrally under *Paper applications, deletion periods and log*: accepted applications
 3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
 (defaults; the club sets its own periods). An automatic clean-up deletes the archive entry and the document, never

@@ -256,4 +256,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE">Create new role</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">The role for applicants is a separate, empty role (e.g. "Applicants"). In #VAR1# → #VAR2#: turn off "#VAR3#" (Admidio needs this switch on at least one other role, e.g. "Member"), tick no rights under "#VAR4#", set "#VAR5#" and "#VAR6#" to "#VAR7#" or "#VAR8#" so applicants cannot see each other. Do not add members by hand; the plugin does that.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_CURRENT_ORG_NOTE">All settings on this page only apply to the organization #VAR1_BOLD#. Exception: "Organization for applications of visitors" applies to the whole installation.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Payer</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">pays the own fee</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">The acceptance is saved. But another plugin could not take over all values, please check them there.</string>
 </resources>

@@ -20,6 +20,7 @@
  * user_uuid : UUID des Antragstellers (POST)
  * send_mail : beim Ablehnen eine E-Mail an den Antragsteller senden (POST, 1 oder fehlt)
  * resolution_date : beim Aufnehmen das Datum des Vorstandsbeschlusses (POST, Y-m-d; nur mit „Aufnahme per Vorstandsbeschluss“)
+ * payer     : beim Aufnehmen die UUID des Beitragszahlers (POST, leer = zahlt selbst; nur wenn ein anderes Plugin Zahler anbietet)
  *
  * Die Aktionen werden mit dem CSRF-Token eines Formularobjekts gesendet, das beim Anzeigen der Liste
  * in der Sitzung abgelegt wird (eines je Aktion, siehe createActionForms()).
@@ -103,7 +104,7 @@ try {
                     }
                     $resolutionDate = $value;
                 }
-                $applicationService->acceptApplicant($user, $resolutionDate);
+                $applicationService->acceptApplicant($user, $resolutionDate, (string) ($formValues['payer'] ?? ''));
                 $message = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ACCEPTED', array($name));
             } else {
                 $applicationService->refuseApplicant($user, (string) ($formValues['send_mail'] ?? '0') === '1');
@@ -241,7 +242,10 @@ try {
     $page->assignSmartyVariable('pdmEmailLabel', $gProfileFields->getProperty('EMAIL', 'usf_name'));
     $page->assignSmartyVariable('pdmResolution', $applicationService->isResolutionEnabled());
     $page->assignSmartyVariable('pdmToday', DATE_NOW);
-    $page->assignSmartyVariable('pdmActionForms', $isReady ? createActionForms($urlList, $applicationService->isResolutionEnabled()) : array());
+    // nur wenn ein anderes Plugin die Zahler verwaltet, gibt es etwas auszuwählen
+    $payers = $isReady && $getTab === 'open' && count($applicants) > 0 ? $applicationService->getPayers() : array();
+    $page->assignSmartyVariable('pdmPayers', $payers);
+    $page->assignSmartyVariable('pdmActionForms', $isReady ? createActionForms($urlList, $applicationService->isResolutionEnabled(), $payers) : array());
     $page->addHtmlByTemplate('applications.plugin.declarationofmembership.tpl');
     $page->addJavascript('
         $("form.pdm-application-action").on("submit", function (event) {
@@ -262,10 +266,11 @@ try {
  *
  * @param string $urlList Adresse der Antragsliste
  * @param bool $resolution beim Aufnehmen das Datum des Vorstandsbeschlusses abfragen
+ * @param array<string,string> $payers mögliche Beitragszahler (Namen nach UUID), leer = nicht abfragen
  * @return array<string,array{action:string,token:string}> Ziel und CSRF-Token je Aktion
  * @throws Exception
  */
-function createActionForms(string $urlList, bool $resolution = false): array
+function createActionForms(string $urlList, bool $resolution = false, array $payers = array()): array
 {
     global $gCurrentSession, $gL10n;
 
@@ -279,6 +284,9 @@ function createActionForms(string $urlList, bool $resolution = false): array
                 'type' => 'date',
                 'property' => FormPresenter::FIELD_REQUIRED
             ));
+        }
+        if ($mode === 'accept' && count($payers) > 0) {
+            $form->addSelectBox('payer', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER'), $payers);
         }
         if ($mode === 'refuse') {
             $form->addCheckbox('send_mail', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SEND_REFUSE_MAIL'), true);

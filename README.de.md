@@ -121,6 +121,11 @@ Mit der Option *Aufnahme per Vorstandsbeschluss* (Karte *Antragsverfahren*, stan
 Antrags (online oder auf Papier) das Datum des Vorstandsbeschlusses abgefragt. Es ist mit heute vorbelegt, kann geändert
 werden, darf nicht in der Zukunft liegen und wird im Reiter *Angenommen* angezeigt. Ist die Option aus, erscheint davon nichts.
 
+Ist zusätzlich das Plugin *Finanzen* aktiv, kann beim Annehmen der Beitragszahler ausgewählt werden. Finanzen trägt dann
+Beitragszahler, Mitgliedsnummer und Beitrittsdatum ein. Klappt dort etwas nicht, bleibt die Aufnahme bestehen und es
+erscheint ein Hinweis. Ohne ein solches Plugin ändert sich nichts. Andere Plugins können sich über die Hooks
+`declarationofmembership_payers` und `declarationofmembership_accepted` genauso anmelden.
+
 Die Löschfristen werden zentral unter *Papieranträge, Löschfristen und Protokoll* eingestellt: angenommene Anträge
 3 Jahre nach dem Ende der Mitgliedschaft in der Mitgliederrolle, abgelehnte oder gelöschte Anträge 3 Monate nach der
 Entscheidung (Standardwerte; der Verein legt seine eigenen Fristen fest). Eine automatische Bereinigung löscht den
