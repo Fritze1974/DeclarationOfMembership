@@ -49,7 +49,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Ja: Bei der Aufnahme wird ein Anmeldename (vorname.nachname) erzeugt und das neue Mitglied erhält eine E-Mail mit Anmeldename und Passwort. Dafür müssen Systembenachrichtigungen aktiviert sein und wer aufnimmt, braucht das Recht „Registrierungen verwalten und zuordnen“ oder ist Administrator. Nein: Das neue Mitglied erhält keinen Login.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS">Texte des Antragsverfahrens</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC">Betreff und Text der E-Mails (Bestätigung, Benachrichtigung, Aufnahme, Absage) sowie die Texte nach dem Absenden und nach der Bestätigung.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">In allen Texten können folgende Platzhalter verwendet werden: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Zusätzlich in der Bestätigungsmail: #confirmation_link#, #confirmation_days#. In der Benachrichtigung: #user_email#, #applications_link#. Ist ein Feld leer, wird der Standardtext verwendet.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">In allen Texten können folgende Platzhalter verwendet werden: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Zusätzlich in der Bestätigungsmail: #confirmation_link#, #confirmation_days#. In der Aufnahme-Mail: #member_number# (Mitgliedsnummer, nur mit dem Plugin Finanzen). In der Benachrichtigung: #user_email#, #applications_link#. Ist ein Feld leer, wird der Standardtext verwendet.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS">Texte bearbeiten</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS">Antragsliste (Aufnehmen/Ablehnen)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Mitglieder dieser Rollen dürfen Antragsteller aufnehmen oder ablehnen und werden über neue Anträge per E-Mail benachrichtigt. Administratoren haben immer Zugriff. Ist keine Rolle ausgewählt, werden die Rollen mit dem Recht „Registrierungen verwalten und zuordnen“ benachrichtigt.</string>
@@ -259,4 +259,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Beitragszahler</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">zahlt selbst</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">Die Aufnahme ist gespeichert. Ein anderes Plugin konnte aber nicht alle Angaben übernehmen, bitte dort prüfen.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Beitrag zahlt (Name)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Nur ausfüllen, wenn jemand anderes den Beitrag zahlt, zum Beispiel ein Elternteil.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Laut Antrag zahlt: #VAR1#</string>
 </resources>

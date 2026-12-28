@@ -178,6 +178,11 @@ try {
     /* ------------------------------------------------------------ */
     $optinPending = false;
 
+    // freiwillige Angabe, nur ein Hinweis für die Genehmiger; das Formular sagt nie, ob es die Person gibt
+    $payerName = $_POST['pdm_payer_name'] ?? '';
+    $payerName = is_string($payerName) && $applicationService->isEnabled() && count($applicationService->getPayers()) > 0
+        ? trim(StringUtils::strStripTags($payerName)) : '';
+
     if ($paperMode) {
         // Datum der Unterschrift: Pflicht, gültig und nicht in der Zukunft
         $signedDate = \DateTime::createFromFormat('!Y-m-d', trim((string) ($_POST['pdm_signed_date'] ?? '')));
@@ -190,7 +195,7 @@ try {
 
         $file = RecordService::storeUpload($pPreferences);
         try {
-            $applicationService->createPaperApplication($user, $signedDate->format('Y-m-d'), $file);
+            $applicationService->createPaperApplication($user, $signedDate->format('Y-m-d'), $file, $payerName);
         } catch (\Throwable $e) {
             RecordService::deleteFile($file['name'] ?? null);
             throw $e;
@@ -204,7 +209,7 @@ try {
     }
 
     if ($applicationService->isEnabled()) {
-        $optinPending = $applicationService->createApplication($user);
+        $optinPending = $applicationService->createApplication($user, $payerName);
     } else {
         $gDb->startTransaction();
         $user->save();

@@ -49,7 +49,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Yes: On acceptance a login name (firstname.lastname) is created and the new member receives an email with login name and password. System notifications must be enabled and the accepting user needs the right "Organize and assign registrations" or must be an administrator. No: The new member does not get a login.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS">Texts of the application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC">Subject and text of the emails (confirmation, notification, acceptance, refusal) and the texts after submitting and after confirming.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">The following placeholders can be used in all texts: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Additionally in the confirmation email: #confirmation_link#, #confirmation_days#. In the notification: #user_email#, #applications_link#. If a field is empty, the default text is used.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">The following placeholders can be used in all texts: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Additionally in the confirmation email: #confirmation_link#, #confirmation_days#. In the acceptance email: #member_number# (member number, only with the plugin Finance). In the notification: #user_email#, #applications_link#. If a field is empty, the default text is used.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS">Edit texts</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS">List of applications (accept/refuse)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Members of these roles may accept or refuse applicants and are notified about new applications by email. Administrators always have access. If no role is selected, the roles with the right "Organize and assign registrations" are notified.</string>
@@ -259,4 +259,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Payer</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">pays the own fee</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">The acceptance is saved. But another plugin could not take over all values, please check them there.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Fee is paid by (name)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Only fill in if somebody else pays the fee, for example a parent.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Payer according to the application: #VAR1#</string>
 </resources>

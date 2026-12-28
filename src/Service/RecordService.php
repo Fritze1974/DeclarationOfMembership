@@ -100,6 +100,7 @@ final class RecordService
                 pdr_decided         timestamp                   NULL        DEFAULT NULL,
                 pdr_decided_usr_id  integer         unsigned    NULL        DEFAULT NULL,
                 pdr_resolution_date date                        NULL        DEFAULT NULL,
+                pdr_payer_name      varchar(255)                NULL        DEFAULT NULL,
                 pdr_file            varchar(64)                 NULL        DEFAULT NULL,
                 pdr_file_type       varchar(50)                 NULL        DEFAULT NULL,
                 pdr_file_size       integer         unsigned    NULL        DEFAULT NULL,
@@ -114,7 +115,7 @@ final class RecordService
 
     /**
      * Ist die Tabelle vorhanden? (vor dem Update-Schritt 50 noch nicht). Fehlt in einer Tabelle aus einer
-     * früheren Testversion die Spalte für das Beschlussdatum, wird sie ergänzt.
+     * früheren Testversion eine Spalte (Beschlussdatum, Beitragszahler), wird sie ergänzt.
      */
     public static function isAvailable(): bool
     {
@@ -122,6 +123,7 @@ final class RecordService
             self::$available = ConfigTable::tableExists(self::getTableName());
             if (self::$available) {
                 self::addResolutionColumn();
+                self::addPayerColumn();
             }
         }
         return self::$available;
@@ -146,6 +148,24 @@ final class RecordService
     }
 
     /**
+     * Ergänzt die Spalte pdr_payer_name (wer laut Antrag den Beitrag zahlt), falls sie fehlt. Der Name ist nur ein
+     * Hinweis für die Genehmiger und wird mit der Entscheidung gelöscht.
+     *
+     * @throws Exception
+     */
+    public static function addPayerColumn(): void
+    {
+        global $gDb;
+
+        if (!ConfigTable::tableExists(self::getTableName())) {
+            return;
+        }
+        if (!in_array('pdr_payer_name', $gDb->getTableColumns(self::getTableName()), true)) {
+            $gDb->queryPrepared('ALTER TABLE ' . self::getTableName() . ' ADD pdr_payer_name varchar(255) NULL DEFAULT NULL');
+        }
+    }
+
+    /**
      * Größte erlaubte Dateigröße in Bytes: Einstellung, aber nie mehr, als PHP annimmt
      */
     public static function maxUploadBytes(ConfigTable $pPreferences): int
@@ -166,9 +186,10 @@ final class RecordService
      * Neuen Eintrag für einen Antrag anlegen
      *
      * @param array{signed_date?:string,file?:array{name:string,type:string,size:int}|null}|null $paper Angaben zum Papierantrag
+     * @param string $payerName wer laut Antrag den Beitrag zahlt
      * @throws Exception
      */
-    public static function create(User $user, ?array $paper = null): void
+    public static function create(User $user, ?array $paper = null, string $payerName = ''): void
     {
         global $gDb, $gCurrentOrgId, $gCurrentUserId;
 
@@ -180,8 +201,8 @@ final class RecordService
         $gDb->queryPrepared(
             'INSERT INTO ' . self::getTableName() . '
                     (pdr_uuid, pdr_org_id, pdr_usr_id, pdr_first_name, pdr_last_name, pdr_status, pdr_paper,
-                     pdr_signed_date, pdr_entered_usr_id, pdr_received, pdr_file, pdr_file_type, pdr_file_size)
-             VALUES (?, ?, ?, ?, ?, ?, ' . ($paper !== null ? 'true' : 'false') . ', ?, ?, ?, ?, ?, ?)',
+                     pdr_signed_date, pdr_entered_usr_id, pdr_received, pdr_file, pdr_file_type, pdr_file_size, pdr_payer_name)
+             VALUES (?, ?, ?, ?, ?, ?, ' . ($paper !== null ? 'true' : 'false') . ', ?, ?, ?, ?, ?, ?, ?)',
             array(
                 Uuid::uuid4()->toString(),
                 (int) $gCurrentOrgId,
@@ -194,7 +215,8 @@ final class RecordService
                 DATETIME_NOW,
                 $file['name'] ?? null,
                 $file['type'] ?? null,
-                $file !== null ? (int) $file['size'] : null
+                $file !== null ? (int) $file['size'] : null,
+                $payerName !== '' ? mb_substr($payerName, 0, 255) : null
             )
         );
     }
@@ -216,7 +238,7 @@ final class RecordService
         $decidedBy = (int) ($gCurrentUserId ?? 0) > 0 ? (int) $gCurrentUserId : null;
         $updated = $gDb->queryPrepared(
             'UPDATE ' . self::getTableName() . '
-                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?, pdr_resolution_date = ?
+                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?, pdr_resolution_date = ?, pdr_payer_name = NULL
               WHERE pdr_usr_id = ? AND pdr_status = ?',
             array($status, DATETIME_NOW, $decidedBy, $resolutionDate, $usrId, self::STATUS_OPEN)
         )->rowCount();

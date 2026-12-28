@@ -125,6 +125,9 @@
                                         <th scope="row" class="fw-normal">
                                             <a href="{$applicant.profileUrl|escape:'html'}">{$applicant.name|escape:'html'}</a>
                                             <div class="d-md-none small text-body-secondary text-break">{$applicant.email|escape:'html'}</div>
+                                            {if $applicant.payerName neq ''}
+                                                <div class="small text-body-secondary text-break">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN', [$applicant.payerName|escape:'html'])}</div>
+                                            {/if}
                                         </th>
                                         <td class="d-none d-md-table-cell text-break">{$applicant.email|escape:'html'}</td>
                                         <td>

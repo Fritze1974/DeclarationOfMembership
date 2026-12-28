@@ -54,6 +54,12 @@ class ApplicationService
     public const HOOK_ACCEPTED = 'declarationofmembership_accepted';
 
     /**
+     * Hook (Filter): Platzhalter der Aufnahme-Mail, z. B. #member_number#. Er wird erst nach HOOK_ACCEPTED aufgerufen.
+     * Wert: Array Platzhalter => Text. Weitere Argumente: ID der Person, ID der Organisation.
+     */
+    public const HOOK_ACCEPT_MAIL = 'declarationofmembership_accept_mail';
+
+    /**
      * @var ConfigTable Die Konfiguration des Plugins
      */
     private ConfigTable $pPreferences;
@@ -262,10 +268,11 @@ class ApplicationService
      * Speichert einen neuen Antrag. Der übergebene Benutzer ist mit den Profildaten befüllt, aber noch nicht gespeichert.
      *
      * @param User $user Der neue Antragsteller
+     * @param string $payerName Wer laut Antrag den Beitrag zahlt, leer = zahlt selbst
      * @return bool **true**, wenn eine Opt-in-Mail gesendet wurde und der Antrag noch bestätigt werden muss
      * @throws Exception
      */
-    public function createApplication(User $user): bool
+    public function createApplication(User $user, string $payerName = ''): bool
     {
         global $gDb, $gCurrentOrgId, $gL10n;
 
@@ -308,7 +315,7 @@ class ApplicationService
                 throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL'));
             }
 
-            RecordService::create($user);
+            RecordService::create($user, null, $payerName);
 
             return true;
         }
@@ -317,7 +324,7 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
-        RecordService::create($user);
+        RecordService::create($user, null, $payerName);
         $gDb->endTransaction();
 
         $this->notifyAuthorizedRoles($user);
@@ -332,9 +339,10 @@ class ApplicationService
      * @param User $user Der neue Antragsteller
      * @param string $signedDate Datum der Unterschrift (Y-m-d)
      * @param array{name:string,type:string,size:int}|null $file abgelegtes Dokument (siehe RecordService::storeUpload())
+     * @param string $payerName Wer laut Antrag den Beitrag zahlt, leer = zahlt selbst
      * @throws Exception
      */
-    public function createPaperApplication(User $user, string $signedDate, ?array $file): void
+    public function createPaperApplication(User $user, string $signedDate, ?array $file, string $payerName = ''): void
     {
         global $gDb, $gL10n;
 
@@ -352,7 +360,7 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
-        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file));
+        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file), $payerName);
         $gDb->endTransaction();
     }
 
@@ -500,7 +508,7 @@ class ApplicationService
 
         $this->reportAcceptance($usrId, $resolutionDate, $payerUuid);
 
-        $this->sendMailToUser('accept', $user);
+        $this->sendMailToUser('accept', $user, $this->getAcceptReplaces($usrId));
 
         // optional: Zugangsdaten erzeugen und senden (geht nur mit E-Mail-Adresse und den Rechten von Admidio dafür)
         if (!empty($this->pPreferences->config['application']['send_login'])) {
@@ -575,6 +583,30 @@ class ApplicationService
             $reason = $e instanceof Exception ? ' ' . htmlspecialchars(strip_tags($e->getMessage()), ENT_QUOTES) : '';
             $this->mailErrors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE') . $reason;
         }
+    }
+
+    /**
+     * Platzhalter nur für die Aufnahme-Mail. Ohne ein Plugin, das Mitgliedsnummern vergibt, bleibt die Nummer leer.
+     *
+     * @param int $usrId
+     * @return array<string,string>
+     */
+    private function getAcceptReplaces(int $usrId): array
+    {
+        global $gCurrentOrgId, $gLogger;
+
+        $replaces = array('#member_number#' => '');
+        try {
+            $filtered = Hooks::applyFilters(self::HOOK_ACCEPT_MAIL, $replaces, $usrId, (int) $gCurrentOrgId);
+        } catch (\Throwable $e) {
+            $gLogger->warning('DeclarationOfMembership: placeholders of another plugin could not be read: ' . $e->getMessage());
+            return $replaces;
+        }
+
+        // die Mail ist HTML, Werte anderer Plugins sind einfacher Text
+        return is_array($filtered)
+            ? array_map(static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8'), $filtered)
+            : $replaces;
     }
 
     /**

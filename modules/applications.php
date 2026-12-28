@@ -196,6 +196,7 @@ try {
                 'email' => $applicant['email'],
                 'profileUrl' => SecurityUtils::encodeUrl(ADMIDIO_URL . FOLDER_MODULES . '/profile/profile.php', array('user_uuid' => $applicant['usr_uuid'])),
                 'date' => pdmFormatDate($applicant['mem_begin']),
+                'payerName' => (string) ($openRecords[(int) $applicant['usr_id']]['pdr_payer_name'] ?? ''),
                 'longOpen' => (string) $applicant['mem_begin'] < $longOpenSince,
                 'paper' => isset($openRecords[(int) $applicant['usr_id']]) && pdmIsTrue($openRecords[(int) $applicant['usr_id']]['pdr_paper']),
                 'signed' => isset($openRecords[(int) $applicant['usr_id']]) ? pdmFormatDate($openRecords[(int) $applicant['usr_id']]['pdr_signed_date']) : '',

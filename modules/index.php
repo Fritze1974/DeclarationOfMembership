@@ -64,6 +64,8 @@ try {
         $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW');
     }
 
+    $payerName = '';
+
     // Rückkehr von der Speicherseite nach einem Eingabefehler: Felder mit den vorherigen Werten füllen.
     // Die Werte gelten nur zehn Minuten. Im Kiosk-Modus teilen sich mehrere Personen ein Gerät: dort nur zwei
     // Minuten und nie die IBAN, damit die nächste Person keine fremden Bankdaten sieht.
@@ -72,6 +74,9 @@ try {
     if (isset($_SESSION['pdm_profile_request']) && is_array($_SESSION['pdm_profile_request'])
         && $requestAge <= ($kioskMode ? 120 : 600)) {
         $user->noValueCheck();
+        if (!$kioskMode && is_string($_SESSION['pdm_profile_request']['pdm_payer_name'] ?? null)) {
+            $payerName = $_SESSION['pdm_profile_request']['pdm_payer_name'];
+        }
         foreach ($gProfileFields->getProfileFields() as $field) {
             $postId = 'usf-' . $field->getValue('usf_id');
             if ($kioskMode && Helper::isIbanField($field)) {
@@ -260,6 +265,14 @@ try {
         }
 
         $categories[$catId]['fields'][] = array('id' => $postId);
+    }
+
+    // freiwillige Angabe, nur wenn ein anderes Plugin Beitragszahler verwaltet; Namen von Mitgliedern erscheinen hier nie
+    if ($findFields && $applicationService->isEnabled() && count($applicationService->getPayers()) > 0) {
+        $form->addInput('pdm_payer_name', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME'), $payerName, array(
+            'maxLength' => 100,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC'
+        ));
     }
 
     $spamProtection = new SpamProtection($pPreferences);

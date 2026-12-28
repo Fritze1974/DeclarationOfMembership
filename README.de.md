@@ -124,7 +124,12 @@ werden, darf nicht in der Zukunft liegen und wird im Reiter *Angenommen* angezei
 Ist zusätzlich das Plugin *Finanzen* aktiv, kann beim Annehmen der Beitragszahler ausgewählt werden. Finanzen trägt dann
 Beitragszahler, Mitgliedsnummer und Beitrittsdatum ein. Klappt dort etwas nicht, bleibt die Aufnahme bestehen und es
 erscheint ein Hinweis. Ohne ein solches Plugin ändert sich nichts. Andere Plugins können sich über die Hooks
-`declarationofmembership_payers` und `declarationofmembership_accepted` genauso anmelden.
+`declarationofmembership_payers`, `declarationofmembership_accepted` und `declarationofmembership_accept_mail` genauso anmelden.
+
+Im Formular erscheint dann auch das freiwillige Feld *Beitrag zahlt (Name)*. Der Name steht in der Antragsliste als Hinweis,
+den Zahler wählt immer der Genehmiger aus. Mit der Entscheidung wird der Name gelöscht. Das Formular zeigt keine Mitglieder
+und sagt nicht, ob es die genannte Person gibt. In der Aufnahme-Mail steht der Platzhalter `#member_number#` für die
+Mitgliedsnummer.
 
 Die Löschfristen werden zentral unter *Papieranträge, Löschfristen und Protokoll* eingestellt: angenommene Anträge
 3 Jahre nach dem Ende der Mitgliedschaft in der Mitgliederrolle, abgelehnte oder gelöschte Anträge 3 Monate nach der

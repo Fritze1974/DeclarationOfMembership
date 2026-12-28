@@ -178,6 +178,15 @@ final class UpdateStepsCode
     }
 
     /**
+     * Ergänzt im Verlauf der Anträge die Spalte für den Beitragszahler, den Antragsteller im Formular nennen können.
+     * Vorhandene Einträge bleiben unverändert.
+     */
+    public static function updateStep70BeitragszahlerErgaenzen(): void
+    {
+        RecordService::addPayerColumn();
+    }
+
+    /**
      * Ab 4.0.0-beta.3: legt die Tabelle für das Löschprotokoll an, falls sie fehlt. Vorhandene Daten bleiben unverändert.
      */
     public static function updateStep60LoeschprotokollAnlegen(): void

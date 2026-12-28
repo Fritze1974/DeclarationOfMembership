@@ -64,6 +64,15 @@
         </div>
     {/foreach}
 
+    {if isset($elements['pdm_payer_name'])}
+        <div class="card admidio-field-group">
+            <div class="card-header">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER')}</div>
+            <div class="card-body">
+                {include 'sys-template-parts/form.input.tpl' data=$elements['pdm_payer_name']}
+            </div>
+        </div>
+    {/if}
+
     {if isset($elements['adm_captcha_code'])}
         <div class="card admidio-field-group">
             <div class="card-header">{$l10n->get('SYS_CONFIRMATION_OF_INPUT')}</div>

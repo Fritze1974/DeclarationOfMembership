@@ -122,8 +122,12 @@ must not be in the future and is shown in the tab *Accepted*. When the option is
 
 If the plugin *Finance* is active as well, the payer can be selected when an application is accepted. Finance then
 enters payer, member number and date of accession. If something fails there, the acceptance stays and a note is shown.
-Without such a plugin nothing changes. Other plugins can register for the hooks `declarationofmembership_payers` and
-`declarationofmembership_accepted` in the same way.
+Without such a plugin nothing changes. Other plugins can register for the hooks `declarationofmembership_payers`,
+`declarationofmembership_accepted` and `declarationofmembership_accept_mail` in the same way.
+
+The form then also shows the voluntary field *Fee is paid by (name)*. The name is a hint in the list of applications, the
+approver always selects the payer. The name is deleted with the decision. The form never shows members and does not tell
+whether the person exists. In the acceptance email the placeholder `#member_number#` stands for the member number.
 
 The deletion periods are set centrally under *Paper applications, deletion periods and log*: accepted applications
 3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
