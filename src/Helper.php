@@ -267,6 +267,20 @@ final class Helper
     }
 
     /**
+     * @return bool **true**, wenn das Formular das Geburtsdatum zeigt und es ein Pflichtfeld ist
+     */
+    public static function isBirthdayRequired(ConfigTable $pPreferences): bool
+    {
+        global $gProfileFields;
+
+        $field = $gProfileFields->getProfileFields()['BIRTHDAY'] ?? null;
+
+        return $field !== null
+            && in_array((int) $field->getValue('usf_id'), array_map('intval', (array) $pPreferences->config['fields']['profile_fields']), true)
+            && self::isRequiredFormField($pPreferences, $field);
+    }
+
+    /**
      * Bereinigt eine Eingabe vor dem Speichern:
      * - einzeilige Felder: geschützte/schmale Leerzeichen, Tabulatoren und unsichtbare Zeichen werden zu
      *   normalen Leerzeichen, mehrere Leerzeichen zu einem, außen getrimmt;

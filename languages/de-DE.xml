@@ -266,6 +266,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_NEEDED">Dafür ist ein Nachweis nötig. Der Verein meldet sich dazu.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_CHECKED">Nachweis geprüft</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH">Das Alter passt nicht zu dieser Auswahl. Der Verein prüft das bei der Aufnahme.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_REFUSED">Die Auswahl „#VAR1#“ passt nicht zum Alter am #VAR2#. Bitte wählen Sie eine andere oder prüfen Sie das Geburtsdatum.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_CHOOSE">Das Alter passt nicht zu dieser Auswahl. Bitte wählen Sie eine andere.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IF_KNOWN">falls bekannt</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK">Aufnahme prüfen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK_DESC">Bestätigen Sie die Angaben aus dem Antrag oder ändern Sie sie. Erst mit „Aufnehmen“ wird etwas eingetragen.</string>

@@ -29,7 +29,7 @@ final class ChoiceService
      * Hook (Resolver): Was kann im Antrag gewählt werden? Argument: ID der Organisation.
      * Antwort: Liste von Gruppen mit id, title, text, required, consent (die Wahl ist zugleich eine Einwilligung),
      * related_title, number_label, number_required und options. Eine Option hat nach ihrer ID die Werte name, price, text,
-     * age_from, age_to, related (Angaben zu einer weiteren Person nötig) und proof (Nachweis nötig). Alles ist reiner Text.
+     * age_from, age_to, age_date (Y-m-d, Stichtag für das Alter, ohne Angabe heute), related (Angaben zu einer weiteren Person nötig) und proof (Nachweis nötig). Alles ist reiner Text.
      */
     public const HOOK_CHOICES = 'declarationofmembership_choices';
 
@@ -99,12 +99,13 @@ final class ChoiceService
      *
      * @param array<string,mixed> $values gesendete Werte
      * @param string $date Tag des Antrags (Y-m-d), gilt als Datum einer Einwilligung
+     * @param string $birthday Geburtsdatum (Y-m-d), wenn das Alter passen muss; leer = nicht prüfen
      * @return array<string,array<string,mixed>> gewählte Optionen nach ID der Gruppe
      * @throws Exception wenn eine Angabe fehlt oder ungültig ist
      */
-    public function readApplication(array $values, string $date): array
+    public function readApplication(array $values, string $date, string $birthday = ''): array
     {
-        global $gL10n;
+        global $gL10n, $gSettingsManager;
 
         $choices = array();
         foreach ($this->getGroups() as $id => $group) {
@@ -114,6 +115,13 @@ final class ChoiceService
             $choice = $this->readOption($values, $id, $group);
             if ($choice === null) {
                 throw new Exception('SYS_FIELD_EMPTY', array(htmlspecialchars((string) $group['title'], ENT_QUOTES, 'UTF-8')));
+            }
+            $option = $group['options'][$choice['option']];
+            if (self::isOutsideAge($option, $birthday) && self::hasOptionForAge($group, $birthday)) {
+                throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_AGE_REFUSED', array(
+                    htmlspecialchars($choice['name'], ENT_QUOTES, 'UTF-8'),
+                    (new \DateTime(self::ageDate($option)))->format($gSettingsManager->getString('system_date'))
+                ));
             }
             if ($choice['related']) {
                 foreach (array('last_name' => $gL10n->get('SYS_LASTNAME'), 'first_name' => $gL10n->get('SYS_FIRSTNAME'), 'number' => (string) $group['number_label']) as $key => $label) {
@@ -202,7 +210,7 @@ final class ChoiceService
     /**
      * @param array<string,mixed> $option Option einer Gruppe
      * @param string $birthday Geburtsdatum (Y-m-d), leer = unbekannt
-     * @return bool **true**, wenn das heutige Alter außerhalb der Altersgrenzen liegt
+     * @return bool **true**, wenn das Alter am Stichtag außerhalb der Altersgrenzen liegt
      */
     public static function isOutsideAge(array $option, string $birthday): bool
     {
@@ -210,10 +218,39 @@ final class ChoiceService
         if ($date === false) {
             return false;
         }
-        $age = $date->diff(new \DateTime(DATE_NOW))->y;
+        $reference = new \DateTime(self::ageDate($option));
+        // wer erst nach dem Stichtag geboren ist, gilt als 0 Jahre alt
+        $age = $date > $reference ? 0 : $date->diff($reference)->y;
 
         return (($option['age_from'] ?? null) !== null && $age < (int) $option['age_from'])
             || (($option['age_to'] ?? null) !== null && $age > (int) $option['age_to']);
+    }
+
+    /**
+     * @param array<string,mixed> $group Gruppe von Optionen
+     * @param string $birthday Geburtsdatum (Y-m-d)
+     * @return bool **true**, wenn es eine passende Option gibt; sonst könnte niemand in diesem Alter einen Antrag stellen
+     */
+    private static function hasOptionForAge(array $group, string $birthday): bool
+    {
+        foreach ($group['options'] as $option) {
+            if (!self::isOutsideAge($option, $birthday)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string,mixed> $option Option einer Gruppe
+     * @return string Tag, an dem das Alter zählt (Y-m-d)
+     */
+    private static function ageDate(array $option): string
+    {
+        $date = (string) ($option['age_date'] ?? '');
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) ? $date : DATE_NOW;
     }
 
     /**

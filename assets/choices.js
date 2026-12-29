@@ -2,16 +2,18 @@
 (function () {
     "use strict";
 
-    function ageAt(value) {
+    // Alter am Stichtag der Option, ohne Stichtag heute
+    function ageAt(value, date) {
         var birthday = new Date(value + "T00:00:00");
         if (!value || isNaN(birthday)) { return null; }
-        var today = new Date();
+        var today = date ? new Date(date + "T00:00:00") : new Date();
         var age = today.getFullYear() - birthday.getFullYear();
         if (today.getMonth() < birthday.getMonth() || (today.getMonth() === birthday.getMonth() && today.getDate() < birthday.getDate())) { age--; }
-        return age;
+        return Math.max(age, 0);
     }
 
-    function fits(radio, age) {
+    function fits(radio, birthday) {
+        var age = birthday ? ageAt(birthday.value, radio.dataset.ageDate) : null;
         var from = radio.dataset.ageFrom, to = radio.dataset.ageTo;
         return age === null || ((from === "" || age >= Number(from)) && (to === "" || age <= Number(to)));
     }
@@ -23,14 +25,16 @@
         var related = group.querySelector(".pdm-choice-related");
         var radios = Array.from(options.querySelectorAll("input[type=radio]"));
         var birthday = document.getElementById(group.dataset.birthday);
+        var hint = group.querySelector(".pdm-choice-age");
+        var hintText = hint.textContent;
         // eine eigene Wahl wird nie durch einen Vorschlag ersetzt
         var isChosen = radios.some(function (radio) { return radio.checked; });
 
         function suggest() {
             if (isChosen) { return; }
-            var age = birthday ? ageAt(birthday.value) : null;
+            var hasDate = !!birthday && ageAt(birthday.value) !== null;
             var candidates = radios.length === 1 ? radios : radios.filter(function (radio) {
-                return age !== null && (radio.dataset.ageFrom !== "" || radio.dataset.ageTo !== "") && fits(radio, age);
+                return hasDate && (radio.dataset.ageFrom !== "" || radio.dataset.ageTo !== "") && fits(radio, birthday);
             });
             radios.forEach(function (radio) { radio.checked = candidates.length === 1 && radio === candidates[0]; });
         }
@@ -43,7 +47,13 @@
             radios.forEach(function (radio) { radio.required = active; });
             related.hidden = !needsPerson;
             related.querySelectorAll("input").forEach(function (input) { input.required = needsPerson && input.dataset.required === "1"; });
-            group.querySelector(".pdm-choice-age").hidden = !active || !checked || fits(checked, birthday ? ageAt(birthday.value) : null);
+            var fitting = !active || !checked || fits(checked, birthday);
+            // abgelehnt wird nur, wenn es eine passende Option gibt
+            var refused = !fitting && group.dataset.ageRequired === "1" && radios.some(function (radio) { return fits(radio, birthday); });
+            hint.hidden = fitting;
+            hint.textContent = refused ? hint.dataset.refused : hintText;
+            hint.classList.toggle("text-danger", refused);
+            hint.classList.toggle("text-body-secondary", !refused);
         }
 
         radios.forEach(function (radio) {

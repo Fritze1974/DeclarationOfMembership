@@ -279,6 +279,7 @@ try {
     }
     $page->assignSmartyVariable('pdmChoiceGroups', $choiceGroups);
     $page->assignSmartyVariable('pdmChoiceValues', $choiceValues);
+    $page->assignSmartyVariable('pdmAgeRequired', !$paperMode && Helper::isBirthdayRequired($pPreferences));
     $page->assignSmartyVariable('pdmBirthdayField', 'usf-' . (int) $gProfileFields->getProperty('BIRTHDAY', 'usf_id'));
 
     // freiwillige Angabe, nur wenn ein anderes Plugin Beitragszahler verwaltet; Namen von Mitgliedern erscheinen hier nie

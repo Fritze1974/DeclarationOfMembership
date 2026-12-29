@@ -192,7 +192,9 @@ try {
 
     // gewählte Mitgliedschaft und Verbände: ebenfalls nur ein Wunsch, über den bei der Aufnahme entschieden wird
     $choiceService = new ChoiceService($applicationService->isEnabled());
-    $choices = $choiceService->readApplication($_POST, DATE_NOW);
+    // das Alter muss nur passen, wenn jeder sein Geburtsdatum angeben muss; bei Papieranträgen entscheidet der Genehmiger
+    $birthday = !$paperMode && Helper::isBirthdayRequired($pPreferences) ? (string) $user->getValue('BIRTHDAY', 'Y-m-d') : '';
+    $choices = $choiceService->readApplication($_POST, DATE_NOW, $birthday);
 
     if ($paperMode) {
         // Datum der Unterschrift: Pflicht, gültig und nicht in der Zukunft

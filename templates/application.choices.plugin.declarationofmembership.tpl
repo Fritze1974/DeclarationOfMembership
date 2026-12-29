@@ -2,7 +2,7 @@
 {foreach $pdmChoiceGroups as $group}
     {assign var="prefix" value="pdm_choice_`$group.id`_"}
     {assign var="selected" value=$pdmChoiceValues["`$prefix`option"]|default:''}
-    <div class="card admidio-field-group pdm-choice" role="group" aria-labelledby="{$prefix}title" data-birthday="{$pdmBirthdayField}">
+    <div class="card admidio-field-group pdm-choice" role="group" aria-labelledby="{$prefix}title" data-birthday="{$pdmBirthdayField}" data-age-required="{if $pdmAgeRequired}1{/if}">
         <div class="card-header text-break" id="{$prefix}title">{$group.title|escape:'html'}{if $group.required}<span class="visually-hidden"> ({$l10n->get('SYS_REQUIRED_INPUT')})</span>{/if}</div>
         <div class="card-body">
             {if $group.required}
@@ -17,7 +17,7 @@
                 {foreach $group.options as $optionId => $option}
                     <div class="form-check py-2{if !$option@first} border-top{/if}">
                         <input class="form-check-input focus-ring" type="radio" name="{$prefix}option" id="{$prefix}{$optionId|escape:'html'}" value="{$optionId|escape:'html'}"
-                            data-age-from="{$option.age_from}" data-age-to="{$option.age_to}" data-related="{if $option.related}1{/if}"{if $selected eq $optionId} checked{/if}>
+                            data-age-from="{$option.age_from}" data-age-to="{$option.age_to}" data-age-date="{$option.age_date|default:''|escape:'html'}" data-related="{if $option.related}1{/if}"{if $selected eq $optionId} checked{/if}>
                         <label class="form-check-label d-flex flex-wrap justify-content-between column-gap-3" for="{$prefix}{$optionId|escape:'html'}">
                             <span class="text-break">{$option.name|escape:'html'}</span>
                             {if $option.price neq ''}<span class="fw-semibold">{$option.price|escape:'html'}</span>{/if}
@@ -26,7 +26,7 @@
                         {if $option.proof}<div class="small text-body-secondary">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PROOF_NEEDED')}</div>{/if}
                     </div>
                 {/foreach}
-                <p class="small text-body-secondary mb-0 mt-2 pdm-choice-age" role="status" hidden>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH')}</p>
+                <p class="small text-body-secondary mb-0 mt-2 pdm-choice-age" role="status" data-refused="{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_CHOOSE')|escape:'html'}" hidden>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH')}</p>
                 <fieldset class="pdm-choice-related border-top pt-3 mt-2">
                     <legend class="h6">{$group.related_title|escape:'html'}</legend>
                     <div class="row g-3">

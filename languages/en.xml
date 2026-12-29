@@ -266,6 +266,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_NEEDED">A proof is needed. The club will contact you about it.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_CHECKED">Proof has been checked</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH">The age does not match this selection. The club checks this before accepting the application.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_REFUSED">The selection “#VAR1#” does not match the age on #VAR2#. Please choose another one or check the date of birth.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_CHOOSE">The age does not match this selection. Please choose another one.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IF_KNOWN">if known</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK">Check acceptance</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK_DESC">Confirm or change what the application says. Nothing is entered before you accept the person.</string>
