@@ -3,6 +3,15 @@
     {/foreach}>
     {include 'sys-template-parts/form.input.tpl' data=$elements['adm_csrf_token']}
     {include 'sys-template-parts/form.checkbox.tpl' data=$elements['application_active']}
+    <div class="pdm-procedure-off" id="pdm_procedure_registration_note">
+        <div class="row">
+            <div class="col-sm-9 offset-sm-3">
+                <div class="alert alert-info small mb-3" role="note">
+                    <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>{$pdmRegistrationNote}
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="row d-none" id="pdm_procedure_unsaved">
         <div class="col-sm-9 offset-sm-3">
             <p class="small text-body-secondary mb-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{$pdmUnsavedNote}</p>

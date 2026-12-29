@@ -73,7 +73,8 @@ auch Version 4.0. Dann das Plugin im Plugin-Manager wieder aktivieren; sonst geh
 
 ## Einstellungen
 
-Einstellungen → Erweiterungen → ONLINE - Beitrittserklärung fasst die Karten nach Zweck zusammen:
+Einstellungen → Erweiterungen → ONLINE - Beitrittserklärung fasst die Karten nach Zweck zusammen. Ein Tipp auf
+den Kartenkopf klappt eine Karte auf oder zu; am Anfang ist nur *Antragsverfahren* offen:
 
 1. **Antragsverfahren:** an/aus, Rolle für Antragsteller und Rolle bei Aufnahme, Opt-in, Ablehnen, Zugangsdaten,
    Vorstandsbeschluss und Texte.

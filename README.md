@@ -74,7 +74,8 @@ at the same time. Enable it again in the plugin manager; nothing else is lost.
 
 ## Settings
 
-Settings → Extensions → ONLINE - Declaration of Membership groups the cards by purpose:
+Settings → Extensions → ONLINE - Declaration of Membership groups the cards by purpose. Click a card header to open
+or close the card; at first only *Application procedure* is open:
 
 1. **Application procedure:** on/off, role for applicants and role on acceptance, opt-in, refusing, login data,
    board resolution and texts.

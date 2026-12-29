@@ -11,12 +11,21 @@
             {/if}
             {foreach $group.cards as $card}
                 <div class="card admidio-tabbed-field-group" id="pdm_card_{$card.id}">
-                    <div class="card-header"><i class="bi {$card.icon} me-1" aria-hidden="true"></i>{$card.title}</div>
-                    <div class="card-body">
-                        {if $card.desc neq ''}
-                            <p class="text-body-secondary small">{$card.desc}</p>
-                        {/if}
-                        <div class="pdm-card-content">{$card.html}</div>
+                    <div class="card-header">
+                        <h3 class="mb-0" style="font: inherit;">
+                            <button type="button" class="d-flex w-100 align-items-center border-0 bg-transparent text-reset text-start p-0 rounded focus-ring" style="font: inherit; min-height: 44px;"
+                                data-bs-toggle="collapse" data-bs-target="#pdm_card_{$card.id}_body" aria-expanded="true" aria-controls="pdm_card_{$card.id}_body">
+                                <i class="bi {$card.icon} me-1" aria-hidden="true"></i><span class="flex-grow-1">{$card.title}</span><i class="pdm-card-chevron bi bi-chevron-up ms-2" aria-hidden="true"></i>
+                            </button>
+                        </h3>
+                    </div>
+                    <div class="pdm-card-collapse collapse show" id="pdm_card_{$card.id}_body">
+                        <div class="card-body">
+                            {if $card.desc neq ''}
+                                <p class="text-body-secondary small">{$card.desc}</p>
+                            {/if}
+                            <div class="pdm-card-content">{$card.html}</div>
+                        </div>
                     </div>
                 </div>
             {/foreach}
@@ -25,6 +34,35 @@
 </div>
 {literal}
 <script>
+    // Karten auf- und zuklappen: am Anfang ist nur „Antragsverfahren“ offen. Ohne JavaScript sind alle offen.
+    // Die Ereignisse dürfen nicht zum Accordion von Admidio gelangen (siehe pdmSyncProcedure).
+    function pdmMarkCard(body, open) {
+        $(body).closest(".card").find(".card-header button").first()
+            .attr("aria-expanded", open ? "true" : "false").toggleClass("collapsed", !open)
+            .find(".pdm-card-chevron").toggleClass("bi-chevron-up", open).toggleClass("bi-chevron-down", !open);
+    }
+    $(".pdm-preferences .pdm-card-collapse").each(function () {
+        var open = this.id === "pdm_card_application_body";
+        $(this).toggleClass("show", open);
+        pdmMarkCard(this, open);
+    }).on("show.bs.collapse hide.bs.collapse shown.bs.collapse hidden.bs.collapse", function (event) {
+        event.stopPropagation();
+        if (event.type === "show" || event.type === "hide") {
+            pdmMarkCard(this, event.type === "show");
+        }
+        if (event.type === "show") {
+            // Select2 misst in verborgenen Bereichen eine falsche Breite
+            $(this).find(".select2-container").css("width", "100%");
+        }
+    });
+    // Links zu einer Karte (z. B. in Fehlermeldungen) klappen sie auch auf
+    $(document).off("click.pdmCard").on("click.pdmCard", ".pdm-preferences a[href^='#pdm_card_']", function () {
+        var body = document.getElementById(this.getAttribute("href").substring(1) + "_body");
+        if (body && window.bootstrap && bootstrap.Collapse) {
+            bootstrap.Collapse.getOrCreateInstance(body, {toggle: false}).show();
+        }
+    });
+
     // Schalter „Eigenes Antragsverfahren verwenden“: .pdm-procedure-on nur eingeschaltet zeigen,
     // .pdm-procedure-off nur ausgeschaltet. Ohne JavaScript bleibt alles sichtbar.
     function pdmSyncProcedure(animate) {

@@ -35,6 +35,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE">Application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Use own application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the role for applicants. In the list of applications the applicant can be accepted (change to the role on acceptance) or refused. Select both roles in this card after turning it on. The settings of the Admidio registration are not needed for this.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_DISABLED_NOTE">Without the application procedure the form "Declaration of membership" stays active: applications are saved in the registration of Admidio. The settings in the cards below apply to this form, not to the registration form of Admidio.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_UNSAVED">The change only takes effect after this card is saved.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Role for applicants</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">New applicants are assigned to this role. The list of applications shows all members of this role as open applications. Therefore create a separate, empty role (e.g. "Applicants") without any further rights, and do not select the role of the members.</string>

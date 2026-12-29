@@ -366,6 +366,7 @@ final class PreferencesPresenter
             'pdmRoleLinksNote' => $roleLinks !== '' ? $gL10n->get('ORG_NOT_SAVED_SETTINGS_LOST') : '',
             'pdmHeadingRoles' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION'),
             'pdmHeadingProcedure' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE'),
+            'pdmRegistrationNote' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_DISABLED_NOTE'),
             'pdmUnsavedNote' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_UNSAVED'),
             'pdmApplicantRoleHint' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP', array(
                 $gL10n->get('SYS_GROUPS_ROLES'),
