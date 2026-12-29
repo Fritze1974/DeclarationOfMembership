@@ -257,8 +257,9 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">Die Rolle für Antragsteller ist eine eigene, leere Rolle (z. B. „Antragsteller“). In #VAR1# → #VAR2#: „#VAR3#“ ausschalten (Admidio verlangt diesen Schalter bei mindestens einer anderen Rolle, z. B. „Mitglied“), unter „#VAR4#“ keine Rechte anhaken, „#VAR5#“ und „#VAR6#“ auf „#VAR7#“ oder „#VAR8#“ stellen, damit Antragsteller sich nicht gegenseitig sehen. Keine Mitglieder von Hand eintragen; das macht das Plugin.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_CURRENT_ORG_NOTE">Alle Einstellungen auf dieser Seite gelten nur für die Organisation #VAR1_BOLD#. Ausnahme: „Organisation für Anträge von Besuchern“ gilt für die ganze Installation.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Beitragszahler</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">zahlt selbst</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">kein anderes Mitglied</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">Die Aufnahme ist gespeichert. Ein anderes Plugin konnte aber nicht alle Angaben übernehmen, bitte dort prüfen.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_MEMBER_DESC">Nur ausfüllen, wenn ein anderes Vereinsmitglied den Beitrag zahlt, zum Beispiel ein Elternteil. Sonst bitte leer lassen.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Beitrag zahlt (Name)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Nur ausfüllen, wenn jemand anderes den Beitrag zahlt, zum Beispiel ein Elternteil.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Laut Antrag zahlt: #VAR1#</string>

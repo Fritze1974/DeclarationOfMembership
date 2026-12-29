@@ -29,7 +29,7 @@ final class ChoiceService
      * Hook (Resolver): Was kann im Antrag gewählt werden? Argument: ID der Organisation.
      * Antwort: Liste von Gruppen mit id, title, text, required, consent (die Wahl ist zugleich eine Einwilligung),
      * related_title, number_label, number_required und options. Eine Option hat nach ihrer ID die Werte name, price, text,
-     * age_from, age_to, age_date (Y-m-d, Stichtag für das Alter, ohne Angabe heute), related (Angaben zu einer weiteren Person nötig) und proof (Nachweis nötig). Alles ist reiner Text.
+     * age_from, age_to, age_date (Y-m-d, Stichtag für das Alter, ohne Angabe heute), related (Angaben zu einer weiteren Person nötig), related_optional (Angaben zu ihr möglich) und proof (Nachweis nötig). Alles ist reiner Text.
      */
     public const HOOK_CHOICES = 'declarationofmembership_choices';
 
@@ -123,7 +123,8 @@ final class ChoiceService
                     (new \DateTime(self::ageDate($option)))->format($gSettingsManager->getString('system_date'))
                 ));
             }
-            if ($choice['related']) {
+            // freiwillige Angaben sind ganz oder gar nicht auszufüllen
+            if ($choice['related'] || $choice['last_name'] . $choice['first_name'] . $choice['number'] !== '') {
                 foreach (array('last_name' => $gL10n->get('SYS_LASTNAME'), 'first_name' => $gL10n->get('SYS_FIRSTNAME'), 'number' => (string) $group['number_label']) as $key => $label) {
                     if ($choice[$key] === '' && ($key !== 'number' || !empty($group['number_required']))) {
                         throw new Exception('SYS_FIELD_EMPTY', array(htmlspecialchars($group['related_title'] . ' ' . $label, ENT_QUOTES, 'UTF-8')));
@@ -254,6 +255,15 @@ final class ChoiceService
     }
 
     /**
+     * @param array<string,mixed> $option Option einer Gruppe
+     * @return bool **true**, wenn zu der Option eine weitere Person gehören muss oder kann
+     */
+    public static function canHaveRelated(array $option): bool
+    {
+        return !empty($option['related']) || !empty($option['related_optional']);
+    }
+
+    /**
      * Liest eine Gruppe. Name und Preis werden mitgespeichert, damit der Antrag auch nach einer Änderung verständlich bleibt.
      *
      * @param array<string,mixed> $values gesendete Werte
@@ -279,9 +289,9 @@ final class ChoiceService
             'price' => (string) ($option['price'] ?? ''),
             'related' => !empty($option['related'])
         );
-        // Angaben zu einer weiteren Person nur speichern, wenn die Option sie braucht
+        // Angaben zu einer weiteren Person nur speichern, wenn die Option sie vorsieht
         foreach (self::RELATED as $key => $length) {
-            $choice[$key] = $choice['related'] ? self::text($values, $id, $key, $length) : '';
+            $choice[$key] = self::canHaveRelated($option) ? self::text($values, $id, $key, $length) : '';
         }
 
         return $choice;

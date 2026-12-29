@@ -355,7 +355,7 @@ function createCheckPage(User $user, ApplicationService $applicationService, Cho
         $related = $proof = $hints = array();
         foreach ($group['options'] as $optionId => $option) {
             $options[$optionId] = $text($option['name'] . (($option['price'] ?? '') !== '' ? ' (' . $option['price'] . ')' : ''));
-            $related[$optionId] = !empty($option['related']);
+            $related[$optionId] = ChoiceService::canHaveRelated($option);
             $proof[$optionId] = !empty($option['proof']);
             if (ChoiceService::isOutsideAge($option, $birthday) && $optionId === ($choice['option'] ?? '')) {
                 $hints[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH');
@@ -378,7 +378,11 @@ function createCheckPage(User $user, ApplicationService $applicationService, Cho
             $payers = array_map($text, array_diff_key($applicationService->getPayers(), array((string) $user->getValue('usr_uuid') => '')));
             if (count($payers) > 0) {
                 $names['payer'] = 'payer';
-                $form->addSelectBox('payer', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER'), $payers, array('firstEntry' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF'), 'search' => true));
+                $form->addSelectBox('payer', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER'), $payers, array(
+                    'firstEntry' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF'),
+                    'placeholder' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF'),
+                    'search' => true
+                ));
             }
         } elseif (in_array(true, $related, true)) {
             foreach (array('last_name' => array($gL10n->get('SYS_LASTNAME'), 100), 'first_name' => array($gL10n->get('SYS_FIRSTNAME'), 100), 'number' => array($text($group['number_label']), 50)) as $key => [$label, $length]) {
