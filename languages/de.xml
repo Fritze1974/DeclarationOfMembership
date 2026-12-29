@@ -13,7 +13,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE">Ein weiteres Mitglied eingeben</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE_DESC">Die Beitrittserklärung nicht beenden, sondern die Daten eines weiteren Mitglieds eingeben</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS">Anzeigefelder</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Hier werden die Profilfelder festgelegt, die in der Beitrittserklärung abgefragt werden. Zusätzlich können ein Einleitungstext und ein Schlusstext für das gesamte Formular hinterlegt werden. Einleitung und Abschluss je Kategorie sowie Infotexte je Feld werden unter „Pflichtfelder und Infotexte“ festgelegt.</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Hier werden die Profilfelder festgelegt, die in der Beitrittserklärung abgefragt werden. Gilt nur für die Beitrittserklärung, nicht für das Registrierungsformular von Admidio. Zusätzlich können ein Einleitungstext und ein Schlusstext für das gesamte Formular hinterlegt werden. Einleitung und Abschluss je Kategorie sowie Infotexte je Feld werden unter „Pflichtfelder und Infotexte“ festgelegt.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT">Beenden</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT_DESC">Die Beitrittserklärung beenden</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT">Infotext</string>    

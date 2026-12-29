@@ -13,7 +13,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE">Enter another member</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE_DESC">Do not finish the declaration of membership, but enter the data of another member</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS">Display fields</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Here you define the profile fields that the declaration of membership asks for. In addition, an introduction and a closing text for the whole form can be entered. An introduction and a closing text per category and info texts per field are set under "Mandatory fields and info texts".</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Here you define the profile fields that the declaration of membership asks for. Applies only to the declaration of membership, not to the registration form of Admidio. In addition, an introduction and a closing text for the whole form can be entered. An introduction and a closing text per category and info texts per field are set under "Mandatory fields and info texts".</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT">Close</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT_DESC">The declaration of membership will be closed</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT">Info text</string>    
