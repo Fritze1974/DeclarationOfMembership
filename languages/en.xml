@@ -259,7 +259,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Payer</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">no other member</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">The acceptance is saved. But another plugin could not take over all values, please check them there.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_MEMBER_DESC">Only fill in if another member of the club pays the fee, for example a parent. Otherwise please leave it empty.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Fee is paid by (name)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Only fill in if somebody else pays the fee, for example a parent.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Payer according to the application: #VAR1#</string>

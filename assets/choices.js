@@ -23,8 +23,6 @@
         var toggle = group.querySelector(".pdm-choice-switch");
         var options = group.querySelector(".pdm-choice-options");
         var related = group.querySelector(".pdm-choice-related");
-        var optional = group.querySelector(".pdm-choice-optional");
-        var inputs = Array.from(related.querySelectorAll("input"));
         var radios = Array.from(options.querySelectorAll("input[type=radio]"));
         var birthday = document.getElementById(group.dataset.birthday);
         var hint = group.querySelector(".pdm-choice-age");
@@ -44,14 +42,11 @@
         function update() {
             var active = !toggle || toggle.checked;
             var checked = radios.find(function (radio) { return radio.checked; });
-            var kind = active && checked ? checked.dataset.related : "";
-            // freiwillige Angaben sind ganz oder gar nicht auszufüllen
-            var needsPerson = kind === "1" || (kind === "optional" && inputs.some(function (input) { return input.value.trim() !== ""; }));
+            var needsPerson = active && !!checked && checked.dataset.related === "1";
             options.hidden = !active;
             radios.forEach(function (radio) { radio.required = active; });
-            related.hidden = kind === "";
-            optional.hidden = kind !== "optional";
-            inputs.forEach(function (input) { input.required = needsPerson && input.dataset.required === "1"; });
+            related.hidden = !needsPerson;
+            related.querySelectorAll("input").forEach(function (input) { input.required = needsPerson && input.dataset.required === "1"; });
             var fitting = !active || !checked || fits(checked, birthday);
             // abgelehnt wird nur, wenn es eine passende Option gibt
             var refused = !fitting && group.dataset.ageRequired === "1" && radios.some(function (radio) { return fits(radio, birthday); });
@@ -64,7 +59,6 @@
         radios.forEach(function (radio) {
             radio.addEventListener("change", function () { isChosen = true; update(); });
         });
-        inputs.forEach(function (input) { input.addEventListener("input", update); });
         if (toggle) { toggle.addEventListener("change", function () { suggest(); update(); }); }
         if (birthday) { birthday.addEventListener("change", function () { suggest(); update(); }); }
         suggest();

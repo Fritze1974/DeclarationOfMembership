@@ -259,7 +259,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER">Beitragszahler</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF">kein anderes Mitglied</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_INCOMPLETE">Die Aufnahme ist gespeichert. Ein anderes Plugin konnte aber nicht alle Angaben übernehmen, bitte dort prüfen.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_MEMBER_DESC">Nur ausfüllen, wenn ein anderes Vereinsmitglied den Beitrag zahlt, zum Beispiel ein Elternteil. Sonst bitte leer lassen.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Beitrag zahlt (Name)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Nur ausfüllen, wenn jemand anderes den Beitrag zahlt, zum Beispiel ein Elternteil.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Laut Antrag zahlt: #VAR1#</string>

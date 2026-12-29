@@ -355,7 +355,7 @@ function createCheckPage(User $user, ApplicationService $applicationService, Cho
         $related = $proof = $hints = array();
         foreach ($group['options'] as $optionId => $option) {
             $options[$optionId] = $text($option['name'] . (($option['price'] ?? '') !== '' ? ' (' . $option['price'] . ')' : ''));
-            $related[$optionId] = ChoiceService::canHaveRelated($option);
+            $related[$optionId] = !empty($option['related']);
             $proof[$optionId] = !empty($option['proof']);
             if (ChoiceService::isOutsideAge($option, $birthday) && $optionId === ($choice['option'] ?? '')) {
                 $hints[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH');
