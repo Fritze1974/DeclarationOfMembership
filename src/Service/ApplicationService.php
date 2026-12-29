@@ -49,7 +49,8 @@ class ApplicationService
     /**
      * Hook (Aktion): Ein Antragsteller wurde aufgenommen, die Aufnahme ist bereits gespeichert.
      * Argument: Array mit organization_id, user_id, role_id, accepted (Y-m-d), resolution (Y-m-d oder leer)
-     * und payer_uuid (UUID des gewählten Beitragszahlers oder leer). Ein Fehler macht die Aufnahme nicht rückgängig.
+     * payer_uuid (UUID des gewählten Beitragszahlers oder leer) und choices (bestätigte Auswahl nach ID der Gruppe mit
+     * option, last_name, first_name, number, proven, consent_date und consent_text). Ein Fehler macht die Aufnahme nicht rückgängig.
      */
     public const HOOK_ACCEPTED = 'declarationofmembership_accepted';
 
@@ -269,10 +270,11 @@ class ApplicationService
      *
      * @param User $user Der neue Antragsteller
      * @param string $payerName Wer laut Antrag den Beitrag zahlt, leer = zahlt selbst
+     * @param array<string,array<string,mixed>> $choices Auswahl aus dem Antrag, siehe ChoiceService
      * @return bool **true**, wenn eine Opt-in-Mail gesendet wurde und der Antrag noch bestätigt werden muss
      * @throws Exception
      */
-    public function createApplication(User $user, string $payerName = ''): bool
+    public function createApplication(User $user, string $payerName = '', array $choices = array()): bool
     {
         global $gDb, $gCurrentOrgId, $gL10n;
 
@@ -315,7 +317,7 @@ class ApplicationService
                 throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL'));
             }
 
-            RecordService::create($user, null, $payerName);
+            RecordService::create($user, null, $payerName, $choices);
 
             return true;
         }
@@ -324,7 +326,7 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
-        RecordService::create($user, null, $payerName);
+        RecordService::create($user, null, $payerName, $choices);
         $gDb->endTransaction();
 
         $this->notifyAuthorizedRoles($user);
@@ -340,9 +342,10 @@ class ApplicationService
      * @param string $signedDate Datum der Unterschrift (Y-m-d)
      * @param array{name:string,type:string,size:int}|null $file abgelegtes Dokument (siehe RecordService::storeUpload())
      * @param string $payerName Wer laut Antrag den Beitrag zahlt, leer = zahlt selbst
+     * @param array<string,array<string,mixed>> $choices Auswahl aus dem Antrag, siehe ChoiceService
      * @throws Exception
      */
-    public function createPaperApplication(User $user, string $signedDate, ?array $file, string $payerName = ''): void
+    public function createPaperApplication(User $user, string $signedDate, ?array $file, string $payerName = '', array $choices = array()): void
     {
         global $gDb, $gL10n;
 
@@ -360,7 +363,7 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
-        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file), $payerName);
+        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file), $payerName, $choices);
         $gDb->endTransaction();
     }
 
@@ -486,10 +489,11 @@ class ApplicationService
      * @param User $user
      * @param string|null $resolutionDate Datum des Vorstandsbeschlusses (Y-m-d)
      * @param string $payerUuid UUID des Beitragszahlers aus getPayers(), leer = zahlt selbst
+     * @param array<string,array<string,mixed>> $choices bestätigte Auswahl, siehe ChoiceService::readConfirmation()
      * @return void
      * @throws Exception
      */
-    public function acceptApplicant(User $user, ?string $resolutionDate = null, string $payerUuid = ''): void
+    public function acceptApplicant(User $user, ?string $resolutionDate = null, string $payerUuid = '', array $choices = array()): void
     {
         global $gDb, $gCurrentUser, $gSettingsManager;
 
@@ -506,7 +510,7 @@ class ApplicationService
 
         $gDb->endTransaction();
 
-        $this->reportAcceptance($usrId, $resolutionDate, $payerUuid);
+        $this->reportAcceptance($usrId, $resolutionDate, $payerUuid, $choices);
 
         $this->sendMailToUser('accept', $user, $this->getAcceptReplaces($usrId));
 
@@ -560,9 +564,10 @@ class ApplicationService
      * @param int $usrId
      * @param string|null $resolutionDate
      * @param string $payerUuid
+     * @param array<string,array<string,mixed>> $choices
      * @return void
      */
-    private function reportAcceptance(int $usrId, ?string $resolutionDate, string $payerUuid): void
+    private function reportAcceptance(int $usrId, ?string $resolutionDate, string $payerUuid, array $choices): void
     {
         global $gDb, $gCurrentOrgId, $gL10n, $gLogger;
 
@@ -573,7 +578,8 @@ class ApplicationService
                 'role_id' => (int) $this->pPreferences->config['application']['member_role'],
                 'accepted' => DATE_NOW,
                 'resolution' => (string) $resolutionDate,
-                'payer_uuid' => $payerUuid
+                'payer_uuid' => $payerUuid,
+                'choices' => $choices
             ));
         } catch (\Throwable $e) {
             // eine offene Transaktion des anderen Plugins würde alles Weitere verwerfen

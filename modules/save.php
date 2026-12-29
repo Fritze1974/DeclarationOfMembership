@@ -24,6 +24,7 @@ use Admidio\Users\Entity\User;
 use Admidio\Users\Entity\UserRegistration;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\ChoiceService;
 use AdmidioPlugin\DeclarationOfMembership\Service\FormValidation;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
@@ -189,6 +190,10 @@ try {
     $payerName = is_string($payerName) && $applicationService->isEnabled() && count($applicationService->getPayers()) > 0
         ? trim(StringUtils::strStripTags($payerName)) : '';
 
+    // gewählte Mitgliedschaft und Verbände: ebenfalls nur ein Wunsch, über den bei der Aufnahme entschieden wird
+    $choiceService = new ChoiceService($applicationService->isEnabled());
+    $choices = $choiceService->readApplication($_POST, DATE_NOW);
+
     if ($paperMode) {
         // Datum der Unterschrift: Pflicht, gültig und nicht in der Zukunft
         $signedDate = \DateTime::createFromFormat('!Y-m-d', trim((string) ($_POST['pdm_signed_date'] ?? '')));
@@ -199,9 +204,12 @@ try {
             throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_DATE_FUTURE');
         }
 
+        // auf Papier gilt eine Einwilligung ab dem Tag der Unterschrift
+        $choices = $choiceService->readApplication($_POST, $signedDate->format('Y-m-d'));
+
         $file = RecordService::storeUpload($pPreferences);
         try {
-            $applicationService->createPaperApplication($user, $signedDate->format('Y-m-d'), $file, $payerName);
+            $applicationService->createPaperApplication($user, $signedDate->format('Y-m-d'), $file, $payerName, $choices);
         } catch (\Throwable $e) {
             RecordService::deleteFile($file['name'] ?? null);
             throw $e;
@@ -215,7 +223,7 @@ try {
     }
 
     if ($applicationService->isEnabled()) {
-        $optinPending = $applicationService->createApplication($user, $payerName);
+        $optinPending = $applicationService->createApplication($user, $payerName, $choices);
     } else {
         $gDb->startTransaction();
         $user->save();

@@ -129,6 +129,14 @@ The form then also shows the voluntary field *Fee is paid by (name)*. The name i
 approver always selects the payer. The name is deleted with the decision. The form never shows members and does not tell
 whether the person exists. In the acceptance email the placeholder `#member_number#` stands for the member number.
 
+If *Finance* offers tariffs or associations for the application, the form shows them with their prices instead of this field:
+the membership in the club (somebody pays for himself, or another person pays) and one switch for each association with its
+levels. Some levels need the main member (name and number). For an association that only gets reports the switch is the
+consent as well; its date and text are kept. *Check acceptance* then shows the approver what was applied for. The approver
+confirms or changes it, only then Finance enters it. A hint tells whether the payer is known, but nobody is assigned
+automatically. The selection is deleted with the decision. Hooks: `declarationofmembership_choices` and
+`declarationofmembership_payer_hint`, see `src/Service/ChoiceService.php`.
+
 The deletion periods are set centrally under *Paper applications, deletion periods and log*: accepted applications
 3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
 (defaults; the club sets its own periods). An automatic clean-up deletes the archive entry and the document, never

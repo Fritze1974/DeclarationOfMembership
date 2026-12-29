@@ -14,6 +14,7 @@
  *
  * mode      : list               - (Default) Liste anzeigen
  * tab       : open (Default), accepted, refused - Reiter der Liste (offene, angenommene, abgelehnte/gelöschte Anträge)
+ *             check              - vor der Aufnahme die gewählte Mitgliedschaft prüfen (nur wenn ein anderes Plugin sie anbietet)
  *             accept             - Antragsteller aufnehmen (POST)
  *             refuse             - Antrag ablehnen (POST)
  *             delete_unconfirmed - unbestätigten Antrag löschen (POST)
@@ -21,6 +22,7 @@
  * send_mail : beim Ablehnen eine E-Mail an den Antragsteller senden (POST, 1 oder fehlt)
  * resolution_date : beim Aufnehmen das Datum des Vorstandsbeschlusses (POST, Y-m-d; nur mit „Aufnahme per Vorstandsbeschluss“)
  * payer     : beim Aufnehmen die UUID des Beitragszahlers (POST, leer = zahlt selbst; nur wenn ein anderes Plugin Zahler anbietet)
+ * pdm_choice_… : beim Aufnehmen die bestätigte Auswahl (POST, siehe ChoiceService)
  *
  * Die Aktionen werden mit dem CSRF-Token eines Formularobjekts gesendet, das beim Anzeigen der Liste
  * in der Sitzung abgelegt wird (eines je Aktion, siehe createActionForms()).
@@ -34,6 +36,7 @@ use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\ChoiceService;
 use AdmidioPlugin\DeclarationOfMembership\Erweiterung;
 use AdmidioPlugin\DeclarationOfMembership\Service\DeletionLogService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
@@ -44,7 +47,7 @@ try {
 
     $getMode = admFuncVariableIsValid($_GET, 'mode', 'string', array(
         'defaultValue' => 'list',
-        'validValues' => array('list', 'accept', 'refuse', 'delete_unconfirmed')
+        'validValues' => array('list', 'check', 'accept', 'refuse', 'delete_unconfirmed')
     ));
 
     $getTab = admFuncVariableIsValid($_GET, 'tab', 'string', array(
@@ -60,9 +63,23 @@ try {
     }
 
     $applicationService = new ApplicationService($pPreferences);
+    $choiceService = new ChoiceService($applicationService->isEnabled());
     $urlList = Helper::url('applications.php');
 
-    if ($getMode !== 'list') {
+    if ($getMode === 'check') {
+        $user = new User($gDb, $gProfileFields);
+        if (!$applicationService->isEnabled() || count($applicationService->getConfigurationErrors()) > 0
+            || !$user->readDataByUuid(admFuncVariableIsValid($_GET, 'user_uuid', 'uuid', array('requireValue' => true)))
+            || !$applicationService->isApplicant($user) || count($choiceService->getGroups()) === 0) {
+            throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_NO_APPLICANT');
+        }
+        $page = createCheckPage($user, $applicationService, $choiceService, $urlList);
+        $gNavigation->addUrl(CURRENT_URL, $page->getHeadline());
+        $page->show();
+        exit();
+    }
+
+    if (!in_array($getMode, array('list', 'check'), true)) {
         // alle Aktionen nur per POST und mit gültigem CSRF-Token
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
             throw new Exception('SYS_INVALID_PAGE_VIEW');
@@ -104,7 +121,11 @@ try {
                     }
                     $resolutionDate = $value;
                 }
-                $applicationService->acceptApplicant($user, $resolutionDate, (string) ($formValues['payer'] ?? ''));
+                // vor der Aufnahme prüfen, damit bei einer fehlenden Angabe noch nichts gespeichert ist
+                $payer = (string) ($formValues['payer'] ?? '');
+                $applied = RecordService::getChoices(RecordService::getOpenByUser()[(int) $user->getValue('usr_id')] ?? null);
+                $choices = $choiceService->readConfirmation($formValues, $applied, $payer);
+                $applicationService->acceptApplicant($user, $resolutionDate, $payer, $choices);
                 $message = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ACCEPTED', array($name));
             } else {
                 $applicationService->refuseApplicant($user, (string) ($formValues['send_mail'] ?? '0') === '1');
@@ -197,6 +218,8 @@ try {
                 'profileUrl' => SecurityUtils::encodeUrl(ADMIDIO_URL . FOLDER_MODULES . '/profile/profile.php', array('user_uuid' => $applicant['usr_uuid'])),
                 'date' => pdmFormatDate($applicant['mem_begin']),
                 'payerName' => (string) ($openRecords[(int) $applicant['usr_id']]['pdr_payer_name'] ?? ''),
+                'choices' => ChoiceService::describe(RecordService::getChoices($openRecords[(int) $applicant['usr_id']] ?? null)),
+                'checkUrl' => count($choiceService->getGroups()) > 0 ? Helper::url('applications.php', array('mode' => 'check', 'user_uuid' => $applicant['usr_uuid'])) : '',
                 'longOpen' => (string) $applicant['mem_begin'] < $longOpenSince,
                 'paper' => isset($openRecords[(int) $applicant['usr_id']]) && pdmIsTrue($openRecords[(int) $applicant['usr_id']]['pdr_paper']),
                 'signed' => isset($openRecords[(int) $applicant['usr_id']]) ? pdmFormatDate($openRecords[(int) $applicant['usr_id']]['pdr_signed_date']) : '',
@@ -296,6 +319,101 @@ function createActionForms(string $urlList, bool $resolution = false, array $pay
         $forms[$mode] = array('action' => $action, 'token' => $form->getCsrfToken());
     }
     return $forms;
+}
+
+/**
+ * Seite, auf der ein Genehmiger vor der Aufnahme Mitgliedschaft, Zahler und Verbände bestätigt oder ändert.
+ * Die Angaben aus dem Antrag stehen daneben. Der Zahler wird nie automatisch zugeordnet.
+ *
+ * @param User $user Antragsteller
+ * @param ApplicationService $applicationService
+ * @param ChoiceService $choiceService
+ * @param string $urlList Adresse der Antragsliste
+ * @return PagePresenter
+ * @throws Exception
+ */
+function createCheckPage(User $user, ApplicationService $applicationService, ChoiceService $choiceService, string $urlList): PagePresenter
+{
+    global $gCurrentSession, $gL10n;
+
+    $text = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    $applied = RecordService::getChoices(RecordService::getOpenByUser()[(int) $user->getValue('usr_id')] ?? null);
+    $birthday = (string) $user->getValue('BIRTHDAY', 'Y-m-d');
+
+    $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_check', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHECK'));
+    $page->addTemplateFolder(Helper::templateDir());
+    $page->addCssFile(Helper::asset('app.css'));
+    $page->addJavascriptFile(Helper::asset('choices.js'));
+    $form = new FormPresenter('adm_pdm_application_accept', 'application.check.plugin.declarationofmembership.tpl', SecurityUtils::encodeUrl($urlList, array('mode' => 'accept')), $page);
+    $form->addInput('user_uuid', '', (string) $user->getValue('usr_uuid'), array('property' => FormPresenter::FIELD_HIDDEN));
+
+    $groups = array();
+    foreach ($choiceService->getGroups() as $id => $group) {
+        $choice = $applied[$id] ?? array();
+        $isClub = $id === ChoiceService::CLUB;
+        $options = empty($group['required']) ? array('none' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_NONE')) : array();
+        $related = $proof = $hints = array();
+        foreach ($group['options'] as $optionId => $option) {
+            $options[$optionId] = $text($option['name'] . (($option['price'] ?? '') !== '' ? ' (' . $option['price'] . ')' : ''));
+            $related[$optionId] = !empty($option['related']);
+            $proof[$optionId] = !empty($option['proof']);
+            if (ChoiceService::isOutsideAge($option, $birthday) && $optionId === ($choice['option'] ?? '')) {
+                $hints[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH');
+            }
+        }
+        $default = isset($options[$choice['option'] ?? '']) ? (string) $choice['option'] : (empty($group['required']) ? 'none' : '');
+        if (($choice['option'] ?? '') !== '' && $default !== $choice['option']) {
+            $hints[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_GONE');
+        }
+        if (!empty($group['consent']) && ($choice['consent_date'] ?? '') === '') {
+            $hints[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_NONE');
+        }
+        $names = array('option' => ChoiceService::fieldName($id, 'option'));
+        $form->addSelectBox($names['option'], $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_CONFIRM'), $options, array(
+            'property' => FormPresenter::FIELD_REQUIRED,
+            'defaultValue' => $default,
+            'showContextDependentFirstEntry' => $default === ''
+        ));
+        if ($isClub) {
+            $payers = array_map($text, array_diff_key($applicationService->getPayers(), array((string) $user->getValue('usr_uuid') => '')));
+            if (count($payers) > 0) {
+                $names['payer'] = 'payer';
+                $form->addSelectBox('payer', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER'), $payers, array('firstEntry' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_SELF'), 'search' => true));
+            }
+        } elseif (in_array(true, $related, true)) {
+            foreach (array('last_name' => array($gL10n->get('SYS_LASTNAME'), 100), 'first_name' => array($gL10n->get('SYS_FIRSTNAME'), 100), 'number' => array($text($group['number_label']), 50)) as $key => [$label, $length]) {
+                $names[$key] = ChoiceService::fieldName($id, $key);
+                $form->addInput($names[$key], $label, (string) ($choice[$key] ?? ''), array('maxLength' => $length));
+            }
+        }
+        if (in_array(true, $proof, true)) {
+            $names['proven'] = ChoiceService::fieldName($id, 'proven');
+            $form->addCheckbox($names['proven'], $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PROOF_CHECKED'));
+        }
+        $groups[] = array(
+            'title' => (string) $group['title'],
+            'relatedTitle' => (string) $group['related_title'],
+            'applied' => count($choice) > 0 ? ChoiceService::describe(array(array('title' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED')) + $choice))[0] : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED_NONE'),
+            'consent' => ($choice['consent_date'] ?? '') !== '' ? $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_GIVEN', array(pdmFormatDate($choice['consent_date']))) : '',
+            'payerHint' => $isClub ? $choiceService->getPayerHint($choice) : '',
+            'hints' => $hints,
+            'names' => $names,
+            'related' => json_encode(array_keys(array_filter($related))),
+            'proof' => json_encode(array_keys(array_filter($proof)))
+        );
+    }
+    if ($applicationService->isResolutionEnabled()) {
+        $form->addInput('resolution_date', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE'), DATE_NOW, array('type' => 'date', 'property' => FormPresenter::FIELD_REQUIRED));
+    }
+    $form->addSubmitButton('adm_button_accept', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT'), array('icon' => 'bi-check-lg'));
+
+    $page->assignSmartyVariable('pdmName', trim($user->getValue('FIRST_NAME') . ' ' . $user->getValue('LAST_NAME')));
+    $page->assignSmartyVariable('pdmBirthday', pdmFormatDate($birthday));
+    $page->assignSmartyVariable('pdmGroups', $groups);
+    $form->addToHtmlPage(false);
+    $gCurrentSession->addFormObject($form);
+
+    return $page;
 }
 
 /**

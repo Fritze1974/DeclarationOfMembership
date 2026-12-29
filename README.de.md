@@ -131,6 +131,14 @@ den Zahler wählt immer der Genehmiger aus. Mit der Entscheidung wird der Name g
 und sagt nicht, ob es die genannte Person gibt. In der Aufnahme-Mail steht der Platzhalter `#member_number#` für die
 Mitgliedsnummer.
 
+Bietet *Finanzen* Tarife oder Verbände für den Antrag an, zeigt das Formular sie mit Preisen anstelle dieses Felds: die
+Mitgliedschaft im Verein (selbst zahlen oder eine andere Person zahlt) und je Verband einen Schalter mit seinen Stufen.
+Manche Stufen brauchen das Hauptmitglied (Name und Nummer). Bei einem Verband, der nur Meldungen bekommt, ist der Schalter
+zugleich die Einwilligung; Datum und Text bleiben erhalten. *Aufnahme prüfen* zeigt dem Genehmiger, was beantragt wurde. Er
+bestätigt oder ändert es, erst dann trägt Finanzen es ein. Ein Hinweis sagt, ob der Zahler bekannt ist, zugeordnet wird aber
+niemand automatisch. Mit der Entscheidung wird die Auswahl gelöscht. Hooks: `declarationofmembership_choices` und
+`declarationofmembership_payer_hint`, siehe `src/Service/ChoiceService.php`.
+
 Die Löschfristen werden zentral unter *Papieranträge, Löschfristen und Protokoll* eingestellt: angenommene Anträge
 3 Jahre nach dem Ende der Mitgliedschaft in der Mitgliederrolle, abgelehnte oder gelöschte Anträge 3 Monate nach der
 Entscheidung (Standardwerte; der Verein legt seine eigenen Fristen fest). Eine automatische Bereinigung löscht den

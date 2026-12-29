@@ -64,6 +64,8 @@
         </div>
     {/foreach}
 
+    {include 'application.choices.plugin.declarationofmembership.tpl'}
+
     {if isset($elements['pdm_payer_name'])}
         <div class="card admidio-field-group">
             <div class="card-header">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER')}</div>

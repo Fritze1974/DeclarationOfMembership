@@ -46,7 +46,7 @@ ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
 
-/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten außer dem Beitragszahler, der mit der Entscheidung gelöscht wird), ab 4.0.0-beta.3 */
+/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten außer Beitragszahler und gewählter Mitgliedschaft, die mit der Entscheidung gelöscht werden), ab 4.0.0-beta.3 */
 CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
 (
     pdr_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
     pdr_decided_usr_id      integer unsigned    NULL        DEFAULT NULL,
     pdr_resolution_date     date                NULL        DEFAULT NULL,
     pdr_payer_name          varchar(255)        NULL        DEFAULT NULL,
+    pdr_choices             text                NULL,
     pdr_file                varchar(64)         NULL        DEFAULT NULL,
     pdr_file_type           varchar(50)         NULL        DEFAULT NULL,
     pdr_file_size           integer unsigned    NULL        DEFAULT NULL,

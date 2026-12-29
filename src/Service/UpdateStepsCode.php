@@ -187,6 +187,15 @@ final class UpdateStepsCode
     }
 
     /**
+     * Ergänzt im Verlauf der Anträge die Spalte für die gewählte Mitgliedschaft und zusätzliche Verbände.
+     * Vorhandene Einträge bleiben unverändert.
+     */
+    public static function updateStep80AuswahlErgaenzen(): void
+    {
+        RecordService::addChoicesColumn();
+    }
+
+    /**
      * Ab 4.0.0-beta.3: legt die Tabelle für das Löschprotokoll an, falls sie fehlt. Vorhandene Daten bleiben unverändert.
      */
     public static function updateStep60LoeschprotokollAnlegen(): void

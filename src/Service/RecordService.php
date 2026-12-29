@@ -101,6 +101,7 @@ final class RecordService
                 pdr_decided_usr_id  integer         unsigned    NULL        DEFAULT NULL,
                 pdr_resolution_date date                        NULL        DEFAULT NULL,
                 pdr_payer_name      varchar(255)                NULL        DEFAULT NULL,
+                pdr_choices         text                        NULL,
                 pdr_file            varchar(64)                 NULL        DEFAULT NULL,
                 pdr_file_type       varchar(50)                 NULL        DEFAULT NULL,
                 pdr_file_size       integer         unsigned    NULL        DEFAULT NULL,
@@ -115,7 +116,7 @@ final class RecordService
 
     /**
      * Ist die Tabelle vorhanden? (vor dem Update-Schritt 50 noch nicht). Fehlt in einer Tabelle aus einer
-     * früheren Testversion eine Spalte (Beschlussdatum, Beitragszahler), wird sie ergänzt.
+     * früheren Testversion eine Spalte (Beschlussdatum, Beitragszahler, Auswahl), wird sie ergänzt.
      */
     public static function isAvailable(): bool
     {
@@ -124,6 +125,7 @@ final class RecordService
             if (self::$available) {
                 self::addResolutionColumn();
                 self::addPayerColumn();
+                self::addChoicesColumn();
             }
         }
         return self::$available;
@@ -166,6 +168,35 @@ final class RecordService
     }
 
     /**
+     * Ergänzt die Spalte pdr_choices (gewählte Mitgliedschaft und Verbände, siehe ChoiceService), falls sie fehlt. Sie kann
+     * Namen anderer Personen enthalten und wird deshalb mit der Entscheidung gelöscht.
+     *
+     * @throws Exception
+     */
+    public static function addChoicesColumn(): void
+    {
+        global $gDb;
+
+        if (!ConfigTable::tableExists(self::getTableName())) {
+            return;
+        }
+        if (!in_array('pdr_choices', $gDb->getTableColumns(self::getTableName()), true)) {
+            $gDb->queryPrepared('ALTER TABLE ' . self::getTableName() . ' ADD pdr_choices text NULL');
+        }
+    }
+
+    /**
+     * @param array<string,mixed>|null $record Eintrag aus dem Verlauf
+     * @return array<string,array<string,mixed>> Auswahl aus dem Antrag nach ID der Gruppe
+     */
+    public static function getChoices(?array $record): array
+    {
+        $choices = json_decode((string) ($record['pdr_choices'] ?? ''), true);
+
+        return is_array($choices) ? array_filter($choices, 'is_array') : array();
+    }
+
+    /**
      * Größte erlaubte Dateigröße in Bytes: Einstellung, aber nie mehr, als PHP annimmt
      */
     public static function maxUploadBytes(ConfigTable $pPreferences): int
@@ -187,9 +218,10 @@ final class RecordService
      *
      * @param array{signed_date?:string,file?:array{name:string,type:string,size:int}|null}|null $paper Angaben zum Papierantrag
      * @param string $payerName wer laut Antrag den Beitrag zahlt
+     * @param array<string,array<string,mixed>> $choices Auswahl aus dem Antrag, siehe ChoiceService
      * @throws Exception
      */
-    public static function create(User $user, ?array $paper = null, string $payerName = ''): void
+    public static function create(User $user, ?array $paper = null, string $payerName = '', array $choices = array()): void
     {
         global $gDb, $gCurrentOrgId, $gCurrentUserId;
 
@@ -201,8 +233,8 @@ final class RecordService
         $gDb->queryPrepared(
             'INSERT INTO ' . self::getTableName() . '
                     (pdr_uuid, pdr_org_id, pdr_usr_id, pdr_first_name, pdr_last_name, pdr_status, pdr_paper,
-                     pdr_signed_date, pdr_entered_usr_id, pdr_received, pdr_file, pdr_file_type, pdr_file_size, pdr_payer_name)
-             VALUES (?, ?, ?, ?, ?, ?, ' . ($paper !== null ? 'true' : 'false') . ', ?, ?, ?, ?, ?, ?, ?)',
+                     pdr_signed_date, pdr_entered_usr_id, pdr_received, pdr_file, pdr_file_type, pdr_file_size, pdr_payer_name, pdr_choices)
+             VALUES (?, ?, ?, ?, ?, ?, ' . ($paper !== null ? 'true' : 'false') . ', ?, ?, ?, ?, ?, ?, ?, ?)',
             array(
                 Uuid::uuid4()->toString(),
                 (int) $gCurrentOrgId,
@@ -216,7 +248,8 @@ final class RecordService
                 $file['name'] ?? null,
                 $file['type'] ?? null,
                 $file !== null ? (int) $file['size'] : null,
-                $payerName !== '' ? mb_substr($payerName, 0, 255) : null
+                $payerName !== '' ? mb_substr($payerName, 0, 255) : null,
+                count($choices) > 0 ? json_encode($choices, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null
             )
         );
     }
@@ -238,7 +271,7 @@ final class RecordService
         $decidedBy = (int) ($gCurrentUserId ?? 0) > 0 ? (int) $gCurrentUserId : null;
         $updated = $gDb->queryPrepared(
             'UPDATE ' . self::getTableName() . '
-                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?, pdr_resolution_date = ?, pdr_payer_name = NULL
+                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?, pdr_resolution_date = ?, pdr_payer_name = NULL, pdr_choices = NULL
               WHERE pdr_usr_id = ? AND pdr_status = ?',
             array($status, DATETIME_NOW, $decidedBy, $resolutionDate, $usrId, self::STATUS_OPEN)
         )->rowCount();

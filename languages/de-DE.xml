@@ -262,4 +262,18 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Beitrag zahlt (Name)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Nur ausfüllen, wenn jemand anderes den Beitrag zahlt, zum Beispiel ein Elternteil.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Laut Antrag zahlt: #VAR1#</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_REQUIRED">Für diese Mitgliedschaft muss ein Beitragszahler gewählt werden. Ist er noch kein Mitglied, nehmen Sie ihn bitte zuerst auf.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_NEEDED">Dafür ist ein Nachweis nötig. Der Verein meldet sich dazu.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_CHECKED">Nachweis geprüft</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH">Das Alter passt nicht zu dieser Auswahl. Der Verein prüft das bei der Aufnahme.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_IF_KNOWN">falls bekannt</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK">Aufnahme prüfen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK_DESC">Bestätigen Sie die Angaben aus dem Antrag oder ändern Sie sie. Erst mit „Aufnehmen“ wird etwas eingetragen.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_NONE">nicht</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_CONFIRM">Bestätigen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED">Laut Antrag</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED_NONE">Im Antrag nicht gewählt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_GONE">Die Auswahl aus dem Antrag wird nicht mehr angeboten.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_NONE">Im Antrag steht keine Einwilligung zur Meldung.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_GIVEN">Einwilligung vom #VAR1#</string>
 </resources>

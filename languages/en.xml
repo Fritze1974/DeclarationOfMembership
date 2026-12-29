@@ -262,4 +262,18 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME">Fee is paid by (name)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC">Only fill in if somebody else pays the fee, for example a parent.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN">Payer according to the application: #VAR1#</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAYER_REQUIRED">This membership needs a payer. If the payer is no member yet, please accept that application first.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_NEEDED">A proof is needed. The club will contact you about it.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PROOF_CHECKED">Proof has been checked</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AGE_MISMATCH">The age does not match this selection. The club checks this before accepting the application.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_IF_KNOWN">if known</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK">Check acceptance</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHECK_DESC">Confirm or change what the application says. Nothing is entered before you accept the person.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_NONE">none</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_CONFIRM">Confirm</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED">According to the application</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_APPLIED_NONE">Not selected in the application.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CHOICE_GONE">The selection of the application is not offered any more.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_NONE">The application contains no consent to the report.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONSENT_GIVEN">Consent given on #VAR1#</string>
 </resources>

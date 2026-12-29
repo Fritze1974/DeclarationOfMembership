@@ -125,6 +125,9 @@
                                         <th scope="row" class="fw-normal">
                                             <a href="{$applicant.profileUrl|escape:'html'}">{$applicant.name|escape:'html'}</a>
                                             <div class="d-md-none small text-body-secondary text-break">{$applicant.email|escape:'html'}</div>
+                                            {foreach $applicant.choices as $choice}
+                                                <div class="small text-body-secondary text-break">{$choice|escape:'html'}</div>
+                                            {/foreach}
                                             {if $applicant.payerName neq ''}
                                                 <div class="small text-body-secondary text-break">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_GIVEN', [$applicant.payerName|escape:'html'])}</div>
                                             {/if}
@@ -149,6 +152,9 @@
                                                         <i class="bi bi-file-earmark-richtext me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_VIEW_DOCUMENT')}
                                                     </a>
                                                 {/if}
+                                                {if $applicant.checkUrl neq ''}
+                                                    <a class="btn btn-sm btn-primary" href="{$applicant.checkUrl|escape:'html'}"><i class="bi bi-list-check me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CHECK')}</a>
+                                                {else}
                                                 <form class="pdm-application-action d-flex flex-wrap align-items-center justify-content-md-end gap-2" method="post"
                                                     action="{$pdmActionForms.accept.action|escape:'html'}" data-confirm="{$applicant.acceptConfirm|escape:'html'}">
                                                     <input type="hidden" name="adm_csrf_token" value="{$pdmActionForms.accept.token|escape:'html'}">
@@ -173,6 +179,7 @@
                                                     {/if}
                                                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT')}</button>
                                                 </form>
+                                                {/if}
                                                 <form class="pdm-application-action d-flex flex-wrap align-items-center justify-content-md-end gap-2" method="post"
                                                     action="{$pdmActionForms.refuse.action|escape:'html'}" data-confirm="{$applicant.refuseConfirm|escape:'html'}">
                                                     <input type="hidden" name="adm_csrf_token" value="{$pdmActionForms.refuse.token|escape:'html'}">

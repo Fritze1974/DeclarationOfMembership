@@ -26,6 +26,7 @@ use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use Admidio\Infrastructure\Exception;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\ChoiceService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
 
@@ -65,6 +66,7 @@ try {
     }
 
     $payerName = '';
+    $choiceValues = array();
 
     // Rückkehr von der Speicherseite nach einem Eingabefehler: Felder mit den vorherigen Werten füllen.
     // Die Werte gelten nur zehn Minuten. Im Kiosk-Modus teilen sich mehrere Personen ein Gerät: dort nur zwei
@@ -74,6 +76,9 @@ try {
     if (isset($_SESSION['pdm_profile_request']) && is_array($_SESSION['pdm_profile_request'])
         && $requestAge <= ($kioskMode ? 120 : 600)) {
         $user->noValueCheck();
+        if (!$kioskMode) {
+            $choiceValues = array_filter($_SESSION['pdm_profile_request'], 'is_string');
+        }
         if (!$kioskMode && is_string($_SESSION['pdm_profile_request']['pdm_payer_name'] ?? null)) {
             $payerName = $_SESSION['pdm_profile_request']['pdm_payer_name'];
         }
@@ -267,8 +272,18 @@ try {
         $categories[$catId]['fields'][] = array('id' => $postId);
     }
 
+    // Mitgliedschaft und Verbände, nur wenn ein anderes Plugin sie anbietet
+    $choiceGroups = $findFields ? (new ChoiceService($applicationService->isEnabled()))->getGroups() : array();
+    if (count($choiceGroups) > 0) {
+        $page->addJavascriptFile(Helper::asset('choices.js'));
+    }
+    $page->assignSmartyVariable('pdmChoiceGroups', $choiceGroups);
+    $page->assignSmartyVariable('pdmChoiceValues', $choiceValues);
+    $page->assignSmartyVariable('pdmBirthdayField', 'usf-' . (int) $gProfileFields->getProperty('BIRTHDAY', 'usf_id'));
+
     // freiwillige Angabe, nur wenn ein anderes Plugin Beitragszahler verwaltet; Namen von Mitgliedern erscheinen hier nie
-    if ($findFields && $applicationService->isEnabled() && count($applicationService->getPayers()) > 0) {
+    // (steht die Mitgliedschaft zur Auswahl, gehört die Angabe zum Zahler dort dazu)
+    if ($findFields && $applicationService->isEnabled() && !isset($choiceGroups[ChoiceService::CLUB]) && count($applicationService->getPayers()) > 0) {
         $form->addInput('pdm_payer_name', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME'), $payerName, array(
             'maxLength' => 100,
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PAYER_NAME_DESC'
