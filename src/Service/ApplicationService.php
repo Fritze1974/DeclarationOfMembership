@@ -198,17 +198,35 @@ class ApplicationService
 
         $errors = array_merge($errors, $this->getApplicantRoleErrors());
 
-        if ($this->isOptinEnabled()) {
-            $emailId = (int) $gProfileFields->getProperty('EMAIL', 'usf_id');
-            // Pflichtfeld über die Plugin-Einstellung oder über "Erforderliche Eingabe" des Admidio-Profilfelds
-            $emailRequired = in_array($emailId, $this->pPreferences->config['fields']['required_fields'])
-                || in_array((int) $gProfileFields->getProperty('EMAIL', 'usf_required_input'), array(1, 2), true);
-            if (!in_array($emailId, $this->pPreferences->config['fields']['profile_fields']) || !$emailRequired) {
-                $errors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL', array($gProfileFields->getProperty('EMAIL', 'usf_name')));
-            }
+        if ($this->isOptinEnabled() && (!$this->isEmailDisplayed() || !$this->isEmailRequired())) {
+            $errors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL', array($gProfileFields->getProperty('EMAIL', 'usf_name')));
         }
 
         return $errors;
+    }
+
+    /**
+     * Wird das E-Mail-Feld in der Beitrittserklärung angezeigt?
+     */
+    public function isEmailDisplayed(): bool
+    {
+        global $gProfileFields;
+
+        $emailId = (int) $gProfileFields->getProperty('EMAIL', 'usf_id');
+        return in_array($emailId, array_map('intval', (array) $this->pPreferences->config['fields']['profile_fields']), true);
+    }
+
+    /**
+     * Ist das E-Mail-Feld ein Pflichtfeld – über die Einstellungen des Plugins oder über „Erforderliche Eingabe“
+     * des Profilfelds in Admidio?
+     */
+    public function isEmailRequired(): bool
+    {
+        global $gProfileFields;
+
+        $emailId = (int) $gProfileFields->getProperty('EMAIL', 'usf_id');
+        return in_array($emailId, array_map('intval', (array) $this->pPreferences->config['fields']['required_fields']), true)
+            || in_array((int) $gProfileFields->getProperty('EMAIL', 'usf_required_input'), array(1, 2), true);
     }
 
     /**

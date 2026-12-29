@@ -80,6 +80,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">Die Rolle für Antragsteller und die Rolle bei Aufnahme müssen verschieden sein.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Bitte wähle unter „Rollen und Berechtigungen“ die Rolle für Antragsteller und die Rolle bei Aufnahme aus und speichere sie, bevor du das Antragsverfahren einschaltest.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">Für die Bestätigung per E-Mail muss das Feld "#VAR1#" in der Beitrittserklärung angezeigt werden und ein Pflichtfeld sein.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE">Für die Bestätigung per E-Mail muss das Feld "#VAR1#" unter „#VAR2#“ angekreuzt und unter „#VAR3#“ ein Pflichtfeld sein. Die Einstellungen wurden nicht gespeichert. Ändere zuerst die Felder oder schalte im Antragsverfahren „#VAR4#“ aus.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">Die E-Mail mit dem Bestätigungslink konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an den Vorstand.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NOT_SENT">Die E-Mail an #VAR1# konnte nicht gesendet werden.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NO_ADDRESS">Es wurde keine E-Mail gesendet, weil keine E-Mail-Adresse hinterlegt ist.</string>

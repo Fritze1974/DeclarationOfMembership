@@ -130,6 +130,7 @@ final class PreferencesService
                 }
                 unset($config);
                 self::checkApplicationRoles($pPreferences);
+                self::checkOptinEmail($pPreferences, true, true);
                 break;
 
             case 'DisplayedFields':
@@ -151,6 +152,8 @@ final class PreferencesService
                     $pPreferences->config['main_texts']['main_posttext'] = (string) $formData['main_posttext'];
                 }
                 $pPreferences->config['usr_login_name']['displayed'] = (int) ($formData['usr_login_name'] ?? 0) === 1 ? 1 : 0;
+                // nur die Anzeige prüfen: Pflichtfeld wird das E-Mail-Feld erst danach in der nächsten Karte
+                self::checkOptinEmail($pPreferences, true, false);
                 break;
 
             case 'RequiredFields':
@@ -183,6 +186,10 @@ final class PreferencesService
                 if (isset($formData['usr_login_name_fieldtext'])) {
                     $pPreferences->config['usr_login_name']['fieldtext'] = (string) $formData['usr_login_name_fieldtext'];
                 }
+                // wird das E-Mail-Feld nicht angezeigt, fehlt es auch in dieser Karte und lässt sich hier nicht ankreuzen
+                if ((new ApplicationService($pPreferences))->isEmailDisplayed()) {
+                    self::checkOptinEmail($pPreferences, false, true);
+                }
                 break;
         }
 
@@ -211,6 +218,32 @@ final class PreferencesService
             if ($roleIds[0] === $roleIds[1]) {
                 throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
             }
+        }
+    }
+
+    /**
+     * Bei eingeschaltetem Antragsverfahren mit Bestätigung per E-Mail muss das E-Mail-Feld angezeigt werden und ein
+     * Pflichtfeld sein; sonst nimmt das Plugin keine Anträge an. Deshalb wird so eine Einstellung nicht gespeichert.
+     *
+     * @param bool $checkDisplayed Anzeige des E-Mail-Felds prüfen
+     * @param bool $checkRequired  Pflichtfeld prüfen
+     * @throws Exception
+     */
+    private static function checkOptinEmail(ConfigTable $pPreferences, bool $checkDisplayed, bool $checkRequired): void
+    {
+        global $gL10n, $gProfileFields;
+
+        $applicationService = new ApplicationService($pPreferences);
+        if (!$applicationService->isEnabled() || !$applicationService->isOptinEnabled()) {
+            return;
+        }
+        if (($checkDisplayed && !$applicationService->isEmailDisplayed()) || ($checkRequired && !$applicationService->isEmailRequired())) {
+            throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE', array(
+                $gProfileFields->getProperty('EMAIL', 'usf_name'),
+                $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS'),
+                $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS'),
+                $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPTIN')
+            ));
         }
     }
 

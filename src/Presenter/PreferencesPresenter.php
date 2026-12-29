@@ -286,9 +286,20 @@ final class PreferencesPresenter
             $html .= '<div class="alert alert-danger mb-2" role="alert"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . $error . '</div>';
         }
         if ($html !== '') {
-            // die Rollen stehen in der Karte „Rollen und Berechtigungen“
-            $html .= '<p class="small mb-2"><a class="link-primary" href="#pdm_card_roles"><i class="bi bi-arrow-down-circle me-1" aria-hidden="true"></i>'
-                . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS') . '</a></p>';
+            // Links zu den Karten, in denen sich die Fehler beheben lassen
+            $cards = array('roles' => array('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS', 'bi-arrow-down-circle'));
+            if ($applicationService->isOptinEnabled() && !$applicationService->isEmailDisplayed()) {
+                $cards['displayed_fields'] = array('PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS', 'bi-arrow-up-circle');
+            }
+            if ($applicationService->isOptinEnabled() && !$applicationService->isEmailRequired()) {
+                $cards['required_fields'] = array('PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS', 'bi-arrow-up-circle');
+            }
+            $html .= '<p class="d-flex flex-wrap column-gap-4 small mb-2">';
+            foreach ($cards as $cardId => $card) {
+                $html .= '<a class="link-primary d-inline-flex align-items-center py-2" href="#pdm_card_' . $cardId . '"><i class="bi ' . $card[1] . ' me-1" aria-hidden="true"></i>'
+                    . $gL10n->get($card[0]) . '</a>';
+            }
+            $html .= '</p>';
         }
         $html .= '<a class="btn btn-outline-primary" href="' . SecurityUtils::encodeHTML(Helper::url('applications.php')) . '">'
             . '<i class="bi bi-person-check me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS') . '</a>';
@@ -511,17 +522,20 @@ final class PreferencesPresenter
             $form->addSelectBoxFromSql('access_applications', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS'), $gDb, $sqlAll, array(
                 'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['applications'] ?? array())))),
                 'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC',
-                'multiselect' => true
+                'multiselect' => true,
+                'placeholder' => $gL10n->get('SYS_SELECT_FROM_LIST')
             ));
             $form->addSelectBoxFromSql('access_privacy', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY'), $gDb, $sqlAll, array(
                 'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['privacy'] ?? array())))),
                 'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY_DESC',
-                'multiselect' => true
+                'multiselect' => true,
+                'placeholder' => $gL10n->get('SYS_SELECT_FROM_LIST')
             ));
             $form->addSelectBoxFromSql('access_preferences', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES'), $gDb, $sqlAll, array(
                 'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['preferences'] ?? array())))),
                 'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC',
-                'multiselect' => true
+                'multiselect' => true,
+                'placeholder' => $gL10n->get('SYS_SELECT_FROM_LIST')
             ));
         }
 
@@ -535,7 +549,8 @@ final class PreferencesPresenter
         $form->addSelectBoxFromSql('menu_roles', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES'), $gDb, $sqlAll, array(
             'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['options']['menu_roles'] ?? array())))),
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC',
-            'multiselect' => true
+            'multiselect' => true,
+            'placeholder' => $gL10n->get('SYS_SELECT_FROM_LIST')
         ));
         $form->addSubmitButton('adm_button_save_pdm_roles', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 

@@ -80,6 +80,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">The role for applicants and the role on acceptance must be different.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Please select and save the role for applicants and the role on acceptance under "Roles and permissions" before you turn on the application procedure.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">For the confirmation by email the field "#VAR1#" must be displayed in the declaration of membership and must be a required field.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE">For the confirmation by email the field "#VAR1#" must be checked under "#VAR2#" and be a required field under "#VAR3#". The settings were not saved. Change the fields first or turn off "#VAR4#" in the application procedure.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">The email with the confirmation link could not be sent. Please try again later or contact the board.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NOT_SENT">The email to #VAR1# could not be sent.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NO_ADDRESS">No email was sent because no email address is stored.</string>
