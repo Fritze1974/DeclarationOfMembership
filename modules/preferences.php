@@ -26,6 +26,7 @@ use AdmidioPlugin\DeclarationOfMembership\Presenter\PreferencesPresenter;
 use AdmidioPlugin\DeclarationOfMembership\Service\PreferencesService;
 
 $getMode = 'html';
+$preferencesService = null;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -77,14 +78,19 @@ try {
                 'requireValue' => true,
                 'validValues' => PreferencesService::PANELS
             ));
-            $message = (new PreferencesService())->save($getPanel, $_POST);
+            $preferencesService = new PreferencesService();
+            $message = $preferencesService->save($getPanel, $_POST);
 
             Helper::sendJson(array('status' => 'success', 'message' => $message));
             break;
     }
 } catch (Throwable $e) {
     if ($getMode === 'save') {
-        Helper::sendJson(array('status' => 'error', 'message' => $e->getMessage()));
+        Helper::sendJson(array(
+            'status' => 'error',
+            'message' => $e->getMessage(),
+            'cards' => $preferencesService?->getErrorCards() ?? array()
+        ));
     } else {
         $gMessage->show($e->getMessage());
     }

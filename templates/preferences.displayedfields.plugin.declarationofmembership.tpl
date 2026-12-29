@@ -9,8 +9,11 @@
             <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">{$category.name}</legend>
             <p class="small text-body-secondary mb-2">{$category.note}</p>
             {if $category.basic}
-                {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name']}
-                <hr class="my-2">
+                {* mit eigenem Antragsverfahren erhalten Antragsteller keinen Anmeldenamen *}
+                <div class="pdm-procedure-off" id="pdm_procedure_login_name">
+                    {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name']}
+                    <hr class="my-2">
+                </div>
             {/if}
             {foreach $category.fields as $fieldId}
                 {include 'sys-template-parts/form.checkbox.tpl' data=$elements[$fieldId]}

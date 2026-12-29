@@ -75,14 +75,18 @@ auch Version 4.0. Dann das Plugin im Plugin-Manager wieder aktivieren; sonst geh
 
 Einstellungen → Erweiterungen → ONLINE - Beitrittserklärung fasst die Karten nach Zweck zusammen:
 
-1. **Formular und Felder:** *Anzeigefelder*, *Pflichtfelder und Infotexte*, *Optionen des Formulars* (Kiosk-Modus,
-   automatischer Anmeldename, Spamschutz) und *Automatische Antwortmail*.
-2. **Antragsverfahren:** die Karte *Antragsverfahren* (an/aus, Opt-in, Ablehnen, Zugangsdaten, Vorstandsbeschluss,
-   Texte) und die Organisation für Anträge von Besuchern.
-3. **Rollen und Berechtigungen:** alle Rollenauswahlen in einer Karte: Rolle für Antragsteller und Rolle bei Aufnahme,
-   Genehmiger (Antragsliste), Datenschutz (Löschprotokoll), Zugriff auf die Einstellungen und die Sichtbarkeit des
+1. **Antragsverfahren:** an/aus, Rolle für Antragsteller und Rolle bei Aufnahme, Opt-in, Ablehnen, Zugangsdaten,
+   Vorstandsbeschluss und Texte.
+2. **Formular und Felder:** *Anzeigefelder*, *Pflichtfelder und Infotexte*, *Optionen des Formulars* (Kiosk-Modus,
+   automatischer Anmeldename, Spamschutz), *Automatische Antwortmail* und die Organisation für Anträge von Besuchern.
+3. **Rollen und Berechtigungen:** Genehmiger (Antragsliste), Datenschutz (Löschprotokoll), Zugriff auf die Einstellungen und die Sichtbarkeit des
    Menüeintrags. Genehmiger, Datenschutz und Einstellungen können nur Administratoren ändern.
 4. **Papieranträge, Löschfristen und Protokoll.**
+
+Der Schalter *Eigenes Antragsverfahren verwenden* blendet Einstellungen ein und aus: Ohne Antragsverfahren sind dessen
+Felder, die Genehmiger und die Karte *Papieranträge, Löschfristen und Protokoll* verborgen; mit Antragsverfahren die
+Einstellungen zum Anmeldenamen. Gespeicherte Werte bleiben dabei erhalten. Sind noch Anträge oder Einträge im
+Löschprotokoll gespeichert, bleiben die Löschfristen und die Datenschutz-Rollen sichtbar, weil die Fristen weiterlaufen.
 
 Das Plugin legt selbst keine Rollen an. Neben jeder Rollenauswahl stehen für Benutzer, die Rollen verwalten dürfen, die Links
 *Rollen verwalten* (Gruppen & Rollen von Admidio) und *Neue Rolle anlegen*; nach dem Speichern einer neuen Rolle kehrt Admidio
@@ -99,7 +103,7 @@ Die Rolle für Antragsteller braucht unter Gruppen & Rollen → Rolle bearbeiten
 
 Ohne Antragsverfahren wird jede Beitrittserklärung wie bisher als Registrierung in Admidio gespeichert.
 Mit Antragsverfahren (Einstellungen > Erweiterungen > ONLINE - Beitrittserklärung > Antragsverfahren;
-die Rollen vorher unter *Rollen und Berechtigungen* auswählen) wird der Antragsteller als Kontakt ohne Anmeldung in der
+die Rollen in derselben Karte auswählen) wird der Antragsteller als Kontakt ohne Anmeldung in der
 Rolle für Antragsteller gespeichert. Optional muss er zuerst seine E-Mail-Adresse bestätigen (Double-Opt-in).
 Berechtigte Rollen nehmen die Antragsteller in der Antragsliste auf oder lehnen sie ab; aufgenommene Antragsteller werden
 Mitglied der gewählten Rolle bei Aufnahme.

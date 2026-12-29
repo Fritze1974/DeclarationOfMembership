@@ -1,34 +1,23 @@
-{* Karte „Rollen und Berechtigungen“: alle Rollenauswahlen des Plugins an einer Stelle *}
+{* Karte „Rollen und Berechtigungen“; die Rollen für Antragsteller und Aufnahme stehen in der Karte „Antragsverfahren“ *}
 <form {foreach $attributes as $attribute}
         {$attribute@key}="{$attribute}"
     {/foreach}>
     {include 'sys-template-parts/form.input.tpl' data=$elements['adm_csrf_token']}
 
-    <h3 class="h6 fw-semibold border-bottom pb-2 mb-3"><i class="bi bi-person-check me-1" aria-hidden="true"></i>{$pdmHeadingApplication}</h3>
-    {include 'sys-template-parts/form.select.tpl' data=$elements['applicant_role']}
-    <div class="row mb-3">
-        <div class="col-sm-9 offset-sm-3">
-            <div class="alert alert-info small mb-2" role="note">
-                <i class="bi bi-info-circle-fill me-1" aria-hidden="true"></i>{$pdmApplicantRoleHint}
-            </div>
-            {$pdmRoleLinks}
-        </div>
-    </div>
-    {include 'sys-template-parts/form.select.tpl' data=$elements['member_role']}
-    {if $pdmRoleLinks neq ''}
-        <div class="row mb-3 mt-n2"><div class="col-sm-9 offset-sm-3">{$pdmRoleLinks}</div></div>
-    {/if}
-
     {if $pdmIsAdministrator}
-        <h3 class="h6 fw-semibold border-bottom pb-2 mb-3 mt-4"><i class="bi bi-key me-1" aria-hidden="true"></i>{$pdmHeadingAccess}</h3>
+        <h3 class="h6 fw-semibold border-bottom pb-2 mb-3"><i class="bi bi-key me-1" aria-hidden="true"></i>{$pdmHeadingAccess}</h3>
+        <div class="pdm-procedure-on" id="pdm_procedure_approvers">
         {include 'sys-template-parts/form.select.tpl' data=$elements['access_applications']}
         {if $pdmRoleLinks neq ''}
             <div class="row mb-3 mt-n2"><div class="col-sm-9 offset-sm-3">{$pdmRoleLinks}</div></div>
         {/if}
+        </div>
+        <div {if !$pdmKeepRecords}class="pdm-procedure-on" {/if}id="pdm_procedure_privacy">
         {include 'sys-template-parts/form.select.tpl' data=$elements['access_privacy']}
         {if $pdmRoleLinks neq ''}
             <div class="row mb-3 mt-n2"><div class="col-sm-9 offset-sm-3">{$pdmRoleLinks}</div></div>
         {/if}
+        </div>
         {include 'sys-template-parts/form.select.tpl' data=$elements['access_preferences']}
         {if $pdmRoleLinks neq ''}
             <div class="row mb-3 mt-n2"><div class="col-sm-9 offset-sm-3">{$pdmRoleLinks}</div></div>

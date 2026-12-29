@@ -34,7 +34,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Subject and text of the auto-reply mail.</string>     
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE">Application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Use own application procedure</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the role for applicants. In the list of applications the applicant can be accepted (change to the role on acceptance) or refused. Select both roles under "Roles and permissions". The settings of the Admidio registration are not needed for this.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the role for applicants. In the list of applications the applicant can be accepted (change to the role on acceptance) or refused. Select both roles in this card after turning it on. The settings of the Admidio registration are not needed for this.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_UNSAVED">The change only takes effect after this card is saved.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Role for applicants</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">New applicants are assigned to this role. The list of applications shows all members of this role as open applications. Therefore create a separate, empty role (e.g. "Applicants") without any further rights, and do not select the role of the members.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Role on acceptance</string>
@@ -78,7 +79,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_MISSING">"#VAR1#" is not set or the role does no longer exist.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_ADMINISTRATOR">The administrator role must not be used for "#VAR1#".</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">The role for applicants and the role on acceptance must be different.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Please select and save the role for applicants and the role on acceptance under "Roles and permissions" before you turn on the application procedure.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Please select the role for applicants and the role on acceptance to turn on the application procedure.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">For the confirmation by email the field "#VAR1#" must be displayed in the declaration of membership and must be a required field.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE">For the confirmation by email the field "#VAR1#" must be checked under "#VAR2#" and be a required field under "#VAR3#". The settings were not saved. Change the fields first or turn off "#VAR4#" in the application procedure.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">The email with the confirmation link could not be sent. Please try again later or contact the board.</string>
@@ -249,7 +250,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_GROUP_FORM">Form and fields</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS">Form options</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS">Roles and permissions</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">All roles of the plugin in one place. The plugin does not create roles itself; create them under Groups &amp; roles of Admidio and select them here.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">Access to the list of applications, the log and the settings, and the menu entry. The roles for applicants and acceptance are in the card "Application procedure". The plugin does not create roles itself; create them under Groups &amp; roles of Admidio and select them here.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION">Applicants and admission</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_ACCESS">Approvers, data protection and settings</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_MENU">Menu entry</string>

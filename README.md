@@ -76,14 +76,19 @@ at the same time. Enable it again in the plugin manager; nothing else is lost.
 
 Settings → Extensions → ONLINE - Declaration of Membership groups the cards by purpose:
 
-1. **Form and fields:** *Display fields*, *Mandatory fields and info texts*, *Form options* (kiosk mode, automatic
-   login name, spam protection) and *Auto-reply mail*.
-2. **Application procedure:** the card *Application procedure* (on/off, opt-in, refusing, login data, board
-   resolution, texts) and the organization for applications of visitors.
-3. **Roles and permissions:** all role selections in one card: role for applicants and role on acceptance, approvers
+1. **Application procedure:** on/off, role for applicants and role on acceptance, opt-in, refusing, login data,
+   board resolution and texts.
+2. **Form and fields:** *Display fields*, *Mandatory fields and info texts*, *Form options* (kiosk mode, automatic
+   login name, spam protection), *Auto-reply mail* and the organization for applications of visitors.
+3. **Roles and permissions:** approvers
    (list of applications), data protection (deletion log), access to the settings, and the visibility of the menu
    entry. Approvers, data protection and settings can only be changed by administrators.
 4. **Paper applications, deletion periods and log.**
+
+The switch for the application procedure shows and hides settings: without the procedure its fields, the approvers and
+the card *Paper applications, deletion periods and log* are hidden; with the procedure the settings for the login name
+are hidden. Saved values are kept. While applications or entries in the deletion log are still stored, the deletion
+periods and the data protection roles stay visible, because the periods keep running.
 
 The plugin does not create roles itself. Next to every role selection the links *Manage roles* (Groups & roles of
 Admidio) and *Create new role* are shown to users who may manage roles; after saving a new role Admidio returns to the
@@ -99,7 +104,7 @@ switches under Groups & roles → Edit role:
 
 Without the application procedure every declaration is saved as a registration of Admidio, as before.
 With the application procedure (Settings > Extensions > ONLINE - Declaration of Membership > Application procedure;
-select the roles first under *Roles and permissions*) the applicant is saved as a contact without login in an applicant role. Optionally the applicant has to confirm
+select the roles in the same card) the applicant is saved as a contact without login in an applicant role. Optionally the applicant has to confirm
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 

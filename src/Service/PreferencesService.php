@@ -28,6 +28,19 @@ final class PreferencesService
     /** Die Formulare der Einstellungen */
     public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Records', 'Roles');
 
+    /** @var array<int,array{id:string,title:string}> Karten, in denen sich der letzte Fehler beheben lässt */
+    private array $errorCards = array();
+
+    /**
+     * Karten, zu denen die Einstellungsseite nach einem Fehler beim Speichern verlinkt
+     *
+     * @return array<int,array{id:string,title:string}>
+     */
+    public function getErrorCards(): array
+    {
+        return $this->errorCards;
+    }
+
     /**
      * Speichert die Eingaben eines Formulars der Einstellungen.
      *
@@ -86,17 +99,6 @@ final class PreferencesService
                 break;
 
             case 'Roles':
-                // Rollen des Antragsverfahrens
-                $config = &$pPreferences->config['application'];
-                if (isset($formData['applicant_role'])) {
-                    $config['applicant_role'] = (int) $formData['applicant_role'];
-                }
-                if (isset($formData['member_role'])) {
-                    $config['member_role'] = (int) $formData['member_role'];
-                }
-                unset($config);
-                self::checkApplicationRoles($pPreferences);
-
                 // Genehmiger, Datenschutz und Zugriff auf die Einstellungen: nur Administratoren
                 // (die Felder werden anderen Benutzern gar nicht angeboten)
                 if ($GLOBALS['gCurrentUser']->isAdministrator()) {
@@ -113,6 +115,13 @@ final class PreferencesService
             case 'Application':
                 $config = &$pPreferences->config['application'];
                 $config['enabled'] = (int) ($formData['application_active'] ?? 0) === 1 ? 1 : 0;
+                // ausgeschaltet sind die übrigen Felder gesperrt und werden nicht gesendet: gespeicherte Werte bleiben
+                if (isset($formData['applicant_role'])) {
+                    $config['applicant_role'] = (int) $formData['applicant_role'];
+                }
+                if (isset($formData['member_role'])) {
+                    $config['member_role'] = (int) $formData['member_role'];
+                }
                 if (isset($formData['optin'])) {
                     $config['optin'] = (int) $formData['optin'] === 1 ? 1 : 0;
                 }
@@ -130,7 +139,7 @@ final class PreferencesService
                 }
                 unset($config);
                 self::checkApplicationRoles($pPreferences);
-                self::checkOptinEmail($pPreferences, true, true);
+                $this->checkOptinEmail($pPreferences, true, true);
                 break;
 
             case 'DisplayedFields':
@@ -153,7 +162,7 @@ final class PreferencesService
                 }
                 $pPreferences->config['usr_login_name']['displayed'] = (int) ($formData['usr_login_name'] ?? 0) === 1 ? 1 : 0;
                 // nur die Anzeige prüfen: Pflichtfeld wird das E-Mail-Feld erst danach in der nächsten Karte
-                self::checkOptinEmail($pPreferences, true, false);
+                $this->checkOptinEmail($pPreferences, true, false);
                 break;
 
             case 'RequiredFields':
@@ -188,7 +197,7 @@ final class PreferencesService
                 }
                 // wird das E-Mail-Feld nicht angezeigt, fehlt es auch in dieser Karte und lässt sich hier nicht ankreuzen
                 if ((new ApplicationService($pPreferences))->isEmailDisplayed()) {
-                    self::checkOptinEmail($pPreferences, false, true);
+                    $this->checkOptinEmail($pPreferences, false, true);
                 }
                 break;
         }
@@ -198,26 +207,29 @@ final class PreferencesService
     }
 
     /**
-     * Prüft die Rollen des Antragsverfahrens: eigene Rolle für Antragsteller (siehe getApplicantRoleErrors())
-     * und bei eingeschaltetem Verfahren zwei verschiedene, gewählte Rollen
+     * Prüft bei eingeschaltetem Antragsverfahren die Rollen: zwei verschiedene, gewählte Rollen und eine eigene
+     * Rolle für Antragsteller (siehe getApplicantRoleErrors()). Ausgeschaltet wird nicht geprüft, sonst ließe sich
+     * das Verfahren mit einer unpassenden Rolle nicht mehr ausschalten.
      *
      * @throws Exception
      */
     private static function checkApplicationRoles(ConfigTable $pPreferences): void
     {
-        $roleErrors = (new ApplicationService($pPreferences))->getApplicantRoleErrors();
-        if (count($roleErrors) > 0) {
-            throw new Exception($roleErrors[0]);
+        $applicationService = new ApplicationService($pPreferences);
+        if (!$applicationService->isEnabled()) {
+            return;
         }
         $config = $pPreferences->config['application'];
-        if ($config['enabled']) {
-            $roleIds = array((int) $config['applicant_role'], (int) $config['member_role']);
-            if (in_array(0, $roleIds, true)) {
-                throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES');
-            }
-            if ($roleIds[0] === $roleIds[1]) {
-                throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
-            }
+        $roleIds = array((int) $config['applicant_role'], (int) $config['member_role']);
+        if (in_array(0, $roleIds, true)) {
+            throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES');
+        }
+        if ($roleIds[0] === $roleIds[1]) {
+            throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
+        }
+        $roleErrors = $applicationService->getApplicantRoleErrors();
+        if (count($roleErrors) > 0) {
+            throw new Exception($roleErrors[0]);
         }
     }
 
@@ -229,7 +241,7 @@ final class PreferencesService
      * @param bool $checkRequired  Pflichtfeld prüfen
      * @throws Exception
      */
-    private static function checkOptinEmail(ConfigTable $pPreferences, bool $checkDisplayed, bool $checkRequired): void
+    private function checkOptinEmail(ConfigTable $pPreferences, bool $checkDisplayed, bool $checkRequired): void
     {
         global $gL10n, $gProfileFields;
 
@@ -238,6 +250,10 @@ final class PreferencesService
             return;
         }
         if (($checkDisplayed && !$applicationService->isEmailDisplayed()) || ($checkRequired && !$applicationService->isEmailRequired())) {
+            if (!$applicationService->isEmailDisplayed()) {
+                $this->errorCards[] = array('id' => 'pdm_card_displayed_fields', 'title' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS'));
+            }
+            $this->errorCards[] = array('id' => 'pdm_card_required_fields', 'title' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS'));
             throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE', array(
                 $gProfileFields->getProperty('EMAIL', 'usf_name'),
                 $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS'),

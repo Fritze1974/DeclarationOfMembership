@@ -14,9 +14,11 @@
             <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">{$category.name}</legend>
             {include 'sys-template-parts/form.multiline.tpl' data=$elements[$category.pre]}
             {if $category.login}
-                {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name_rqd']}
-                {include 'sys-template-parts/form.multiline.tpl' data=$elements['usr_login_name_fieldtext']}
-                <hr class="my-2">
+                <div class="pdm-procedure-off" id="pdm_procedure_login_name_required">
+                    {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name_rqd']}
+                    {include 'sys-template-parts/form.multiline.tpl' data=$elements['usr_login_name_fieldtext']}
+                    <hr class="my-2">
+                </div>
             {/if}
             {foreach $category.fields as $usfId}
                 {include 'sys-template-parts/form.checkbox.tpl' data=$elements["rqd_{$usfId}"]}

@@ -34,7 +34,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Betreff und Text der automatischen Antwortmail.</string> 
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE">Antragsverfahren</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Eigenes Antragsverfahren verwenden</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">Bei Aktivierung wird ein Antrag nicht mehr als Registrierung von Admidio gespeichert. Der Antragsteller wird vom Plugin als Kontakt ohne Login angelegt und landet in der Rolle für Antragsteller. In der Antragsliste kann er aufgenommen (Wechsel in die Rolle bei Aufnahme) oder abgelehnt werden. Beide Rollen wählst du unter „Rollen und Berechtigungen“. Die Einstellungen der Admidio-Registrierung werden dafür nicht benötigt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">Bei Aktivierung wird ein Antrag nicht mehr als Registrierung von Admidio gespeichert. Der Antragsteller wird vom Plugin als Kontakt ohne Login angelegt und landet in der Rolle für Antragsteller. In der Antragsliste kann er aufgenommen (Wechsel in die Rolle bei Aufnahme) oder abgelehnt werden. Beide Rollen wählst du nach dem Einschalten in dieser Karte. Die Einstellungen der Admidio-Registrierung werden dafür nicht benötigt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_UNSAVED">Die Änderung gilt erst nach dem Speichern dieser Karte.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Rolle für Antragsteller</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">In dieser Rolle landen neue Antragsteller. Die Antragsliste zeigt alle Mitglieder dieser Rolle als offene Anträge. Lege deshalb eine eigene, leere Rolle an (z. B. „Antragsteller“), die keine weiteren Rechte hat, und wähle nicht die Rolle der Mitglieder.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Rolle bei Aufnahme</string>
@@ -78,7 +79,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_MISSING">"#VAR1#" ist nicht festgelegt oder die Rolle existiert nicht mehr.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_ADMINISTRATOR">Für "#VAR1#" darf nicht die Administratorrolle verwendet werden.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">Die Rolle für Antragsteller und die Rolle bei Aufnahme müssen verschieden sein.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Bitte wähle unter „Rollen und Berechtigungen“ die Rolle für Antragsteller und die Rolle bei Aufnahme aus und speichere sie, bevor du das Antragsverfahren einschaltest.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Bitte wähle die Rolle für Antragsteller und die Rolle bei Aufnahme aus, um das Antragsverfahren einzuschalten.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">Für die Bestätigung per E-Mail muss das Feld "#VAR1#" in der Beitrittserklärung angezeigt werden und ein Pflichtfeld sein.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL_SAVE">Für die Bestätigung per E-Mail muss das Feld "#VAR1#" unter „#VAR2#“ angekreuzt und unter „#VAR3#“ ein Pflichtfeld sein. Die Einstellungen wurden nicht gespeichert. Ändere zuerst die Felder oder schalte im Antragsverfahren „#VAR4#“ aus.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">Die E-Mail mit dem Bestätigungslink konnte nicht gesendet werden. Bitte versuche es später noch einmal oder wende dich an den Vorstand.</string>
@@ -249,7 +250,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_GROUP_FORM">Formular und Felder</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS">Optionen des Formulars</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS">Rollen und Berechtigungen</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">Alle Rollen des Plugins an einer Stelle. Rollen legt das Plugin nicht selbst an; lege sie unter Gruppen &amp; Rollen von Admidio an und wähle sie hier aus.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">Zugriff auf Antragsliste, Protokoll und Einstellungen sowie der Menüeintrag. Die Rollen für Antragsteller und Aufnahme stehen in der Karte „Antragsverfahren“. Rollen legt das Plugin nicht selbst an; lege sie unter Gruppen &amp; Rollen von Admidio an und wähle sie hier aus.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION">Antragsteller und Aufnahme</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_ACCESS">Genehmiger, Datenschutz und Einstellungen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_MENU">Menüeintrag</string>
