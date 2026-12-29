@@ -282,16 +282,23 @@ final class PreferencesPresenter
         ));
 
         $html = '';
-        foreach ($config['enabled'] ? $applicationService->getConfigurationErrors() : array() as $error) {
+        $errors = $config['enabled'] ? $applicationService->getConfigurationErrors() : array();
+        foreach ($errors as $error) {
             $html .= '<div class="alert alert-danger mb-2" role="alert"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . $error . '</div>';
         }
         if ($html !== '') {
             // Links zu den Karten, in denen sich die Fehler beheben lassen
-            $cards = array('roles' => array('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS', 'bi-arrow-down-circle'));
-            if ($applicationService->isOptinEnabled() && !$applicationService->isEmailDisplayed()) {
+            $emailDisplayed = !$applicationService->isOptinEnabled() || $applicationService->isEmailDisplayed();
+            $emailRequired = !$applicationService->isOptinEnabled() || $applicationService->isEmailRequired();
+            $cards = array();
+            // zum E-Mail-Feld gibt es höchstens eine Meldung, alle anderen betreffen die Rollen
+            if (count($errors) > ($emailDisplayed && $emailRequired ? 0 : 1)) {
+                $cards['roles'] = array('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS', 'bi-arrow-down-circle');
+            }
+            if (!$emailDisplayed) {
                 $cards['displayed_fields'] = array('PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS', 'bi-arrow-up-circle');
             }
-            if ($applicationService->isOptinEnabled() && !$applicationService->isEmailRequired()) {
+            if (!$emailRequired) {
                 $cards['required_fields'] = array('PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS', 'bi-arrow-up-circle');
             }
             $html .= '<p class="d-flex flex-wrap column-gap-4 small mb-2">';
