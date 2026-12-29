@@ -2,8 +2,8 @@
 {foreach $pdmChoiceGroups as $group}
     {assign var="prefix" value="pdm_choice_`$group.id`_"}
     {assign var="selected" value=$pdmChoiceValues["`$prefix`option"]|default:''}
-    <fieldset class="card admidio-field-group pdm-choice" data-birthday="{$pdmBirthdayField}">
-        <legend class="card-header float-none">{$group.title|escape:'html'}{if $group.required}<span class="visually-hidden"> ({$l10n->get('SYS_REQUIRED_INPUT')})</span>{/if}</legend>
+    <div class="card admidio-field-group pdm-choice" role="group" aria-labelledby="{$prefix}title" data-birthday="{$pdmBirthdayField}">
+        <div class="card-header text-break" id="{$prefix}title">{$group.title|escape:'html'}{if $group.required}<span class="visually-hidden"> ({$l10n->get('SYS_REQUIRED_INPUT')})</span>{/if}</div>
         <div class="card-body">
             {if $group.required}
                 {if $group.text neq ''}<p>{$group.text|escape:'html'}</p>{/if}
@@ -15,7 +15,7 @@
             {/if}
             <div class="pdm-choice-options">
                 {foreach $group.options as $optionId => $option}
-                    <div class="form-check py-2 border-top">
+                    <div class="form-check py-2{if !$option@first} border-top{/if}">
                         <input class="form-check-input focus-ring" type="radio" name="{$prefix}option" id="{$prefix}{$optionId|escape:'html'}" value="{$optionId|escape:'html'}"
                             data-age-from="{$option.age_from}" data-age-to="{$option.age_to}" data-related="{if $option.related}1{/if}"{if $selected eq $optionId} checked{/if}>
                         <label class="form-check-label d-flex flex-wrap justify-content-between column-gap-3" for="{$prefix}{$optionId|escape:'html'}">
@@ -46,5 +46,5 @@
                 </fieldset>
             </div>
         </div>
-    </fieldset>
+    </div>
 {/foreach}
